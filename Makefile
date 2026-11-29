@@ -2,7 +2,7 @@
 
 setup:
 	git config core.hooksPath .githooks
-	go install github.com/fe3dback/go-arch-lint@latest
+	go install github.com/fe3dback/go-arch-lint
 	@echo "Git hooks and tools configured."
 
 test:

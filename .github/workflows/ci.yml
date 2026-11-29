@@ -32,7 +32,7 @@ jobs:
         run: go test -coverprofile=coverage.out ./...
 
       - name: Install go-arch-lint
-        run: go install github.com/fe3dback/go-arch-lint@latest
+        run: go install github.com/fe3dback/go-arch-lint
 
       - name: Check architecture
         run: go-arch-lint check
