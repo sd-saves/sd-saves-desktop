@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
-	drive "stardew-saves/internal/drive/auth"
+	drive "sd-saves/internal/drive/auth"
 )
 
 func main() {
