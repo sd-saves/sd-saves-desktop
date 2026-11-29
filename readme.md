@@ -86,6 +86,8 @@ rm ~/.config/stardew-saves/token.json
 - [ ] Novo login automático quando o refresh token for revogado (`invalid_grant`)
 - [ ] Testes automatizados
 - [ ] Pipeline de CI
+- [ ] Suporte a Windows
+- [ ] Internacionalização (i18n)
 ## Aviso legal
 
 Este é um projeto independente, gratuito e de código aberto, feito por fãs. Não é afiliado, patrocinado nem endossado pela ConcernedApe LLC.
