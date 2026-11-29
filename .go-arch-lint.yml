@@ -3,15 +3,12 @@ workdir: .
 
 # Architecture layers (outer → inner):
 #
-#   cmd  →  ui*  →  service*  →  drive / auth
-#                              └─ config
+#   cmd  →  ui  →  service  →  drive / auth
+#                            └─ config
 #
-# (*) future layers — add components below when directories are created.
-#
-# Rules for future UI layer (enforce when added):
-#   - ui must NOT import auth or drive directly (only through service)
-#   - service must NOT import ui
-#   - ui and service may use locale and config
+# UI must NOT import infrastructure directly (auth, drive).
+# Service must NOT import UI.
+# locale and config are shared utilities available across all layers.
 
 components:
   # -- Shared utilities (leaf packages) --
@@ -25,6 +22,14 @@ components:
     in: "internal/drive/auth"
   drive:
     in: "internal/drive"
+
+  # -- Application services --
+  service:
+    in: "internal/service/**"
+
+  # -- Presentation / UI --
+  ui:
+    in: "internal/ui/**"
 
   # -- Entry point --
   cmd:
@@ -41,16 +46,32 @@ deps:
   config:
     anyVendorDeps: true
 
-  # Infrastructure
+  # Infrastructure: auth uses locale (commonComponent)
   auth:
     anyVendorDeps: true
     mayDependOn:
       - locale
 
+  # Infrastructure: drive can use auth and config
   drive:
     anyVendorDeps: true
     mayDependOn:
       - auth
+      - config
+
+  # Service layer: orchestrates infrastructure, must NOT depend on UI
+  service:
+    anyVendorDeps: true
+    mayDependOn:
+      - drive
+      - auth
+      - config
+
+  # UI layer: talks only to service, never directly to infrastructure
+  ui:
+    anyVendorDeps: true
+    mayDependOn:
+      - service
       - config
 
   # Entry point: wires everything together
@@ -59,4 +80,6 @@ deps:
     mayDependOn:
       - auth
       - drive
+      - service
+      - ui
       - config
