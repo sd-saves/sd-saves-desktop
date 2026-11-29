@@ -1,11 +1,15 @@
-.PHONY: setup test build
+.PHONY: setup test build arch
 
 setup:
 	git config core.hooksPath .githooks
-	@echo "Git hooks configured."
+	go install github.com/fe3dback/go-arch-lint@latest
+	@echo "Git hooks and tools configured."
 
 test:
 	go test ./...
 
 build:
 	go build ./cmd/sd-saves/
+
+arch:
+	go-arch-lint check

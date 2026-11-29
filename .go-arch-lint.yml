@@ -1,0 +1,62 @@
+version: 2
+workdir: .
+
+# Architecture layers (outer → inner):
+#
+#   cmd  →  ui*  →  service*  →  drive / auth
+#                              └─ config
+#
+# (*) future layers — add components below when directories are created.
+#
+# Rules for future UI layer (enforce when added):
+#   - ui must NOT import auth or drive directly (only through service)
+#   - service must NOT import ui
+#   - ui and service may use locale and config
+
+components:
+  # -- Shared utilities (leaf packages) --
+  locale:
+    in: "internal/locale"
+  config:
+    in: "internal/config"
+
+  # -- Infrastructure --
+  auth:
+    in: "internal/drive/auth"
+  drive:
+    in: "internal/drive"
+
+  # -- Entry point --
+  cmd:
+    in: "cmd/**"
+
+# locale is available to all components without explicit declaration
+commonComponents:
+  - locale
+
+deps:
+  # Leaf packages: no internal deps, only vendor/external allowed
+  locale:
+    anyVendorDeps: true
+  config:
+    anyVendorDeps: true
+
+  # Infrastructure
+  auth:
+    anyVendorDeps: true
+    mayDependOn:
+      - locale
+
+  drive:
+    anyVendorDeps: true
+    mayDependOn:
+      - auth
+      - config
+
+  # Entry point: wires everything together
+  cmd:
+    anyVendorDeps: true
+    mayDependOn:
+      - auth
+      - drive
+      - config
