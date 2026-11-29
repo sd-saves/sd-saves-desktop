@@ -19,20 +19,20 @@ func main() {
 
 	client, err := auth.GetClient(ctx)
 	if err != nil {
-		log.Fatalf("login falhou: %v", err)
+		log.Fatalf("login failed: %v", err)
 	}
 
-	fmt.Println("Logado com sucesso!")
+	fmt.Println("Logged in successfully!")
 
 	resp, err := client.Get("https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress)")
 	if err != nil {
-		log.Fatalf("requisição falhou: %v", err)
+		log.Fatalf("request failed: %v", err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
 		body, _ := io.ReadAll(resp.Body)
-		log.Fatalf("Google recusou (%s): %s", resp.Status, body)
+		log.Fatalf("Google rejected (%s): %s", resp.Status, body)
 	}
 
 	var about struct {
@@ -42,7 +42,7 @@ func main() {
 		} `json:"user"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&about); err != nil {
-		log.Fatalf("lendo resposta: %v", err)
+		log.Fatalf("reading response: %v", err)
 	}
 
 }

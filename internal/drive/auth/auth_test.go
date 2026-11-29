@@ -18,7 +18,7 @@ import (
 	"golang.org/x/oauth2"
 )
 
-// mockTokenSource implementa oauth2.TokenSource para testes.
+// mockTokenSource implements oauth2.TokenSource for tests.
 type mockTokenSource struct {
 	token *oauth2.Token
 	err   error
@@ -28,7 +28,7 @@ func (m *mockTokenSource) Token() (*oauth2.Token, error) {
 	return m.token, m.err
 }
 
-// fakeCredentials é um credentials.json de app instalado válido para testes.
+// fakeCredentials is a valid installed-app credentials.json for tests.
 const fakeCredentials = `{"installed":{"client_id":"test.apps.googleusercontent.com","project_id":"test","auth_uri":"https://accounts.google.com/o/oauth2/auth","token_uri":"https://oauth2.googleapis.com/token","client_secret":"test-secret","redirect_uris":["urn:ietf:wg:oauth:2.0:oob","http://localhost"]}}`
 
 // --- loadToken ---
@@ -71,15 +71,15 @@ func TestSaveToken_Success(t *testing.T) {
 	err := saveToken(path, tok)
 	require.NoError(t, err)
 
-	// Arquivo principal deve existir
+	// Main file should exist
 	_, err = os.Stat(path)
 	require.NoError(t, err)
 
-	// Arquivo .tmp não deve existir após rename
+	// .tmp file should not exist after rename
 	_, err = os.Stat(path + ".tmp")
 	assert.True(t, os.IsNotExist(err))
 
-	// Conteúdo deve ser legível
+	// Content should be readable
 	got, err := loadToken(path)
 	require.NoError(t, err)
 	assert.Equal(t, tok.AccessToken, got.AccessToken)
@@ -123,7 +123,7 @@ func TestSavingTokenSource_Token_NilLast_SavesFile(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "new", got.AccessToken)
 
-	// Deve ter salvo o arquivo
+	// Should have saved the file
 	saved, err := loadToken(path)
 	require.NoError(t, err)
 	assert.Equal(t, "new", saved.AccessToken)
@@ -171,7 +171,7 @@ func TestSavingTokenSource_Token_SameAccessToken_DoesNotSave(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "same", got.AccessToken)
 
-	// Arquivo não deve ter sido reescrito
+	// File should not have been rewritten
 	currentContent, err := os.ReadFile(path)
 	require.NoError(t, err)
 	assert.Equal(t, originalContent, currentContent)
@@ -222,7 +222,7 @@ func TestConfigDir_ReturnsPathWithAppName(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, strings.HasSuffix(dir, appName))
 
-	// Diretório deve ter sido criado
+	// Directory should have been created
 	info, err := os.Stat(dir)
 	require.NoError(t, err)
 	assert.True(t, info.IsDir())
@@ -283,8 +283,8 @@ func TestGetClient_WithValidToken(t *testing.T) {
 }
 
 func TestGetClient_ConfigDirError(t *testing.T) {
-	// Aponta XDG_CONFIG_HOME para um caminho impossível de criar (sub-dir de /nonexistent)
-	// os.MkdirAll falha porque não há permissão para criar em /
+	// Points XDG_CONFIG_HOME to a path that cannot be created (sub-dir of /nonexistent)
+	// os.MkdirAll fails because there is no permission to create in /
 	t.Setenv("XDG_CONFIG_HOME", "/nonexistent/deeply/nested")
 
 	_, err := GetClient(context.Background())
@@ -295,7 +295,7 @@ func TestGetClient_NoCredentials(t *testing.T) {
 	tmp := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", tmp)
 
-	// Sem credentials.json — deve retornar erro
+	// No credentials.json — should return error
 	_, err := GetClient(context.Background())
 	assert.Error(t, err)
 }
@@ -311,7 +311,7 @@ func TestGetClient_LoginFlow_Error(t *testing.T) {
 		[]byte(fakeCredentials),
 		0o600,
 	))
-	// Sem token.json → loadToken falha → loginFlow é acionado
+	// No token.json → loadToken fails → loginFlow is triggered
 
 	orig := openBrowserFn
 	openBrowserFn = func(string) {}
@@ -337,7 +337,7 @@ func TestGetClient_EmptyRefreshToken_TriggersLoginFlow(t *testing.T) {
 		0o600,
 	))
 
-	// Token sem RefreshToken → branch token.RefreshToken == "" → loginFlow
+	// Token without RefreshToken → branch token.RefreshToken == "" → loginFlow
 	tok := &oauth2.Token{AccessToken: "access", RefreshToken: ""}
 	require.NoError(t, saveToken(filepath.Join(appDir, tokenFile), tok))
 
@@ -354,7 +354,7 @@ func TestGetClient_EmptyRefreshToken_TriggersLoginFlow(t *testing.T) {
 }
 
 func TestGetClient_SaveTokenError(t *testing.T) {
-	// Servidor fake que retorna um token válido
+	// Fake server that returns a valid token
 	fakeToken := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		fmt.Fprintln(w, `{"access_token":"tok","token_type":"Bearer","refresh_token":"ref","expires_in":3600}`)
@@ -367,12 +367,12 @@ func TestGetClient_SaveTokenError(t *testing.T) {
 	appDir := filepath.Join(tmp, appName)
 	require.NoError(t, os.MkdirAll(appDir, 0o700))
 
-	// Credentials com token_uri apontando para o servidor fake
+	// Credentials with token_uri pointing to the fake server
 	creds := `{"installed":{"client_id":"test.apps.googleusercontent.com","project_id":"test","auth_uri":"https://accounts.google.com/o/oauth2/auth","token_uri":"` + fakeToken.URL + `","client_secret":"test-secret","redirect_uris":["urn:ietf:wg:oauth:2.0:oob","http://localhost"]}}`
 	require.NoError(t, os.WriteFile(filepath.Join(appDir, credentialsFile), []byte(creds), 0o600))
 
-	// Sem token.json → loginFlow é acionado.
-	// Diretório somente-leitura → saveToken falha após loginFlow ter sucesso.
+	// No token.json → loginFlow is triggered.
+	// Read-only directory → saveToken fails after loginFlow succeeds.
 	require.NoError(t, os.Chmod(appDir, 0o500))
 	t.Cleanup(func() { _ = os.Chmod(appDir, 0o700) })
 
@@ -391,23 +391,23 @@ func TestGetClient_SaveTokenError(t *testing.T) {
 	case authURL := <-urlCh:
 		makeLoginFlowCallback(t, authURL)
 	case <-time.After(5 * time.Second):
-		t.Fatal("timeout esperando pela URL de autorização")
+		t.Fatal("timeout waiting for authorization URL")
 	}
 
 	err := <-errCh
 	assert.Error(t, err)
-	assert.Contains(t, err.Error(), "salvando token")
+	assert.Contains(t, err.Error(), "saving token")
 }
 
 func TestSavingTokenSource_Token_SaveError(t *testing.T) {
 	tok := &oauth2.Token{AccessToken: "new", RefreshToken: "ref"}
 	ts := &savingTokenSource{
 		base: &mockTokenSource{token: tok},
-		path: "/nonexistent/dir/token.json", // caminho inválido → saveToken falha
-		last: nil,                            // nil → tentará salvar
+		path: "/nonexistent/dir/token.json", // invalid path → saveToken fails
+		last: nil,                            // nil → will attempt to save
 	}
 
 	_, err := ts.Token()
 	assert.Error(t, err)
-	assert.Contains(t, err.Error(), "salvando token renovado")
+	assert.Contains(t, err.Error(), "saving renewed token")
 }

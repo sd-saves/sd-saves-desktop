@@ -17,7 +17,7 @@ import (
 
 const loginTimeout = 5 * time.Minute
 
-// openBrowserFn pode ser substituído em testes para suprimir a abertura do browser.
+// openBrowserFn can be replaced in tests to suppress browser opening.
 var openBrowserFn = openBrowser
 
 func loginFlow(ctx context.Context, config *oauth2.Config) (*oauth2.Token, error) {
@@ -55,7 +55,7 @@ func loginFlow(ctx context.Context, config *oauth2.Config) (*oauth2.Token, error
 }
 
 func openBrowser(codeURL string) {
-	fmt.Println("Abra este link para autorizar o acesso ao Drive:\n" + codeURL)
+	fmt.Println("Open this link to authorize Drive access:\n" + codeURL)
 	xdgOpen, err := exec.LookPath("xdg-open")
 	if err != nil {
 		return
@@ -88,7 +88,7 @@ func (s *callbackServer) Wait(ctx context.Context) (string, error) {
 	case res := <-s.results:
 		return res.code, res.err
 	case <-ctx.Done():
-		return "", fmt.Errorf("aguardando login: %w", ctx.Err())
+		return "", fmt.Errorf("waiting for login: %w", ctx.Err())
 	}
 }
 
@@ -119,7 +119,7 @@ func callbackHandler(state string, results chan<- callbackResult) http.HandlerFu
 	return func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
 		if q.Get("state") != state {
-			http.Error(w, "state inválido", http.StatusBadRequest)
+			http.Error(w, "invalid state", http.StatusBadRequest)
 			return
 		}
 
@@ -128,7 +128,7 @@ func callbackHandler(state string, results chan<- callbackResult) http.HandlerFu
 		if res.err != nil {
 			http.Error(w, res.err.Error(), http.StatusBadRequest)
 		} else {
-			_, _ = fmt.Fprintln(w, "Login concluído. Pode fechar essa aba")
+			_, _ = fmt.Fprintln(w, "Login complete. You can close this tab")
 		}
 
 		once.Do(func() { results <- res })
@@ -138,9 +138,9 @@ func callbackHandler(state string, results chan<- callbackResult) http.HandlerFu
 func parseCallback(q url.Values) callbackResult {
 	switch {
 	case q.Get("error") != "":
-		return callbackResult{err: fmt.Errorf("autorização negada: %s", q.Get("error"))}
+		return callbackResult{err: fmt.Errorf("authorization denied: %s", q.Get("error"))}
 	case q.Get("code") == "":
-		return callbackResult{err: errors.New("callback sem code")}
+		return callbackResult{err: errors.New("callback missing code")}
 	default:
 		return callbackResult{code: q.Get("code")}
 	}
