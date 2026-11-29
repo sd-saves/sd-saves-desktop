@@ -137,6 +137,9 @@ fabric.properties
 # https://plugins.jetbrains.com/plugin/8053-azure-toolkit-for-intellij
 .idea/**/azureSettings.xml
 
+agents.md
+CLAUDE.md
+
 credentials.json
 client_secret*.json
 token.json
