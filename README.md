@@ -2,6 +2,7 @@
 
 [![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=sd-saves_sd-saves-desktop&metric=alert_status&token=70e8e34b608c4e1096a55a65f7c6286bf818ab2e)](https://sonarcloud.io/summary/new_code?id=sd-saves_sd-saves-desktop)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=sd-saves_sd-saves-desktop&metric=coverage&token=70e8e34b608c4e1096a55a65f7c6286bf818ab2e)](https://sonarcloud.io/summary/new_code?id=sd-saves_sd-saves-desktop)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=sd-saves_sd-saves-desktop&metric=reliability_rating&token=70e8e34b608c4e1096a55a65f7c6286bf818ab2e)](https://sonarcloud.io/summary/new_code?id=sd-saves_sd-saves-desktop)
 
 Sincronização dos seus saves de Stardew Valley com o Google Drive.
 
