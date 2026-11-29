@@ -34,6 +34,62 @@ func suppressBrowser(t *testing.T) {
 	t.Cleanup(func() { openBrowserFn = orig })
 }
 
+// fakeTokenServer sobe um servidor HTTP fake para simular o endpoint de token OAuth.
+func fakeTokenServer(t *testing.T, handler http.HandlerFunc) *httptest.Server {
+	t.Helper()
+	srv := httptest.NewServer(handler)
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+// fakeOAuthConfig retorna um oauth2.Config apontando para o tokenURL informado.
+func fakeOAuthConfig(tokenURL string) *oauth2.Config {
+	return &oauth2.Config{
+		ClientID:     "test-client-id",
+		ClientSecret: "test-secret",
+		Scopes:       []string{"https://www.googleapis.com/auth/drive"},
+		Endpoint: oauth2.Endpoint{
+			AuthURL:  "https://example.com/auth",
+			TokenURL: tokenURL,
+		},
+	}
+}
+
+type loginFlowResult struct {
+	tok *oauth2.Token
+	err error
+}
+
+// runLoginFlow executa loginFlow em background, aguarda a URL do browser,
+// dispara o callback OAuth e retorna o resultado.
+func runLoginFlow(t *testing.T, ctx context.Context, config *oauth2.Config, urlCh <-chan string) loginFlowResult {
+	t.Helper()
+	resultCh := make(chan loginFlowResult, 1)
+	go func() {
+		tok, err := loginFlow(ctx, config)
+		resultCh <- loginFlowResult{tok, err}
+	}()
+
+	select {
+	case authURL := <-urlCh:
+		makeLoginFlowCallback(t, authURL)
+	case <-time.After(5 * time.Second):
+		t.Fatal("timeout esperando pela URL de autorização")
+	}
+
+	return <-resultCh
+}
+
+// hitCallbackServer dispara uma requisição GET ao callbackServer em background.
+func hitCallbackServer(cb *callbackServer, state, query string) {
+	go func() {
+		resp, err := http.Get(cb.RedirectURL + "?state=" + state + query)
+		if err == nil {
+			resp.Body.Close()
+		}
+	}()
+}
+
 // --- parseCallback ---
 
 func TestParseCallback_Success(t *testing.T) {
@@ -210,12 +266,7 @@ func TestStartCallbackServer_RoundTrip(t *testing.T) {
 	require.NoError(t, err)
 	defer cb.Close()
 
-	go func() {
-		resp, err := http.Get(cb.RedirectURL + "?state=" + state + "&code=roundtrip-code")
-		if err == nil {
-			resp.Body.Close()
-		}
-	}()
+	hitCallbackServer(cb, state, "&code=roundtrip-code")
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -231,12 +282,7 @@ func TestStartCallbackServer_RoundTrip_ErrorResponse(t *testing.T) {
 	require.NoError(t, err)
 	defer cb.Close()
 
-	go func() {
-		resp, err := http.Get(cb.RedirectURL + "?state=" + state + "&error=access_denied")
-		if err == nil {
-			resp.Body.Close()
-		}
-	}()
+	hitCallbackServer(cb, state, "&error=access_denied")
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -253,7 +299,7 @@ func TestOpenBrowser_DoesNotPanic(t *testing.T) {
 	fakeDir := t.TempDir()
 	fakeXdg := filepath.Join(fakeDir, "xdg-open")
 	require.NoError(t, os.WriteFile(fakeXdg, []byte("#!/bin/sh\nexit 0\n"), 0o755))
-	t.Setenv("PATH", fakeDir+":"+os.Getenv("PATH"))
+	t.Setenv("PATH", fakeDir+":"+os.Getenv("PATH")) // NOSONAR - PATH controlado por t.TempDir() em ambiente de teste isolado
 
 	// Suprime a linha impressa por fmt.Println dentro de openBrowser
 	origStdout := os.Stdout
@@ -290,91 +336,29 @@ func makeLoginFlowCallback(t *testing.T, authURL string) {
 }
 
 func TestLoginFlow_Success(t *testing.T) {
-	fakeToken := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	srv := fakeTokenServer(t, func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		fmt.Fprintln(w, `{"access_token":"test-access","token_type":"Bearer","refresh_token":"test-refresh","expires_in":3600}`)
-	}))
-	defer fakeToken.Close()
-
-	config := &oauth2.Config{
-		ClientID:     "test-client-id",
-		ClientSecret: "test-secret",
-		Scopes:       []string{"https://www.googleapis.com/auth/drive"},
-		Endpoint: oauth2.Endpoint{
-			AuthURL:  "https://example.com/auth",
-			TokenURL: fakeToken.URL,
-		},
-	}
-
-	urlCh := mockBrowser(t)
+	})
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	type result struct {
-		tok *oauth2.Token
-		err error
-	}
-	resultCh := make(chan result, 1)
-
-	go func() {
-		tok, err := loginFlow(ctx, config)
-		resultCh <- result{tok, err}
-	}()
-
-	select {
-	case authURL := <-urlCh:
-		makeLoginFlowCallback(t, authURL)
-	case <-time.After(5 * time.Second):
-		t.Fatal("timeout esperando pela URL de autorização")
-	}
-
-	res := <-resultCh
+	res := runLoginFlow(t, ctx, fakeOAuthConfig(srv.URL), mockBrowser(t))
 	require.NoError(t, res.err)
 	assert.Equal(t, "test-access", res.tok.AccessToken)
 	assert.Equal(t, "test-refresh", res.tok.RefreshToken)
 }
 
 func TestLoginFlow_ExchangeError(t *testing.T) {
-	fakeToken := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	srv := fakeTokenServer(t, func(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, `{"error":"invalid_grant"}`, http.StatusBadRequest)
-	}))
-	defer fakeToken.Close()
-
-	config := &oauth2.Config{
-		ClientID:     "test-client-id",
-		ClientSecret: "test-secret",
-		Scopes:       []string{"https://www.googleapis.com/auth/drive"},
-		Endpoint: oauth2.Endpoint{
-			AuthURL:  "https://example.com/auth",
-			TokenURL: fakeToken.URL,
-		},
-	}
-
-	urlCh := mockBrowser(t)
+	})
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	type result struct {
-		tok *oauth2.Token
-		err error
-	}
-	resultCh := make(chan result, 1)
-
-	go func() {
-		tok, err := loginFlow(ctx, config)
-		resultCh <- result{tok, err}
-	}()
-
-	select {
-	case authURL := <-urlCh:
-		makeLoginFlowCallback(t, authURL)
-	case <-time.After(5 * time.Second):
-		t.Fatal("timeout esperando pela URL de autorização")
-	}
-
-	res := <-resultCh
+	res := runLoginFlow(t, ctx, fakeOAuthConfig(srv.URL), mockBrowser(t))
 	assert.Error(t, res.err, "Exchange deve falhar com token server retornando 400")
 }
 
