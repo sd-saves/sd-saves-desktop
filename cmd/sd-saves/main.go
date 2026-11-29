@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
-	drive "sd-saves/internal/drive/auth"
+	"sd-saves/internal/drive/auth"
 )
 
 func main() {
@@ -17,7 +17,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 
-	client, err := drive.GetClient(ctx)
+	client, err := auth.GetClient(ctx)
 	if err != nil {
 		log.Fatalf("login falhou: %v", err)
 	}
@@ -45,13 +45,4 @@ func main() {
 		log.Fatalf("lendo resposta: %v", err)
 	}
 
-	//fmt.Printf("Logado como %s <%s>\n", about.User.DisplayName, about.User.EmailAddress)
-	//
-	//a := app.New()
-	//a.Settings().SetTheme(theme.DefaultTheme())
-	//
-	//w := a.NewWindow("Hello")
-	//
-	//w.SetContent(widget.NewLabel("Hello World"))
-	//w.ShowAndRun()
 }

@@ -1,4 +1,4 @@
-package drive
+package auth
 
 import (
 	"context"
@@ -20,7 +20,6 @@ const appName = "stardew-saves"
 
 func GetClient(ctx context.Context) (*http.Client, error) {
 	dir, err := configDir()
-
 	if err != nil {
 		return nil, err
 	}
@@ -28,13 +27,11 @@ func GetClient(ctx context.Context) (*http.Client, error) {
 	tokenPath := filepath.Join(dir, tokenFile)
 
 	config, err := getConfig(filepath.Join(dir, credentialsFile))
-
 	if err != nil {
 		return nil, fmt.Errorf("erro ao ler as credenciais: %v", err)
 	}
 
 	token, err := loadToken(tokenPath)
-
 	if err != nil || token.RefreshToken == "" {
 		token, err = loginFlow(ctx, config)
 		if err != nil {
@@ -73,7 +70,6 @@ func getConfig(path string) (*oauth2.Config, error) {
 
 func loadToken(path string) (*oauth2.Token, error) {
 	b, err := os.ReadFile(path)
-
 	if err != nil {
 		return nil, err
 	}
@@ -88,9 +84,7 @@ func loadToken(path string) (*oauth2.Token, error) {
 }
 
 func saveToken(path string, tok *oauth2.Token) error {
-
 	b, err := json.Marshal(tok)
-
 	if err != nil {
 		return err
 	}
@@ -117,7 +111,6 @@ func (s *savingTokenSource) Token() (*oauth2.Token, error) {
 	defer s.mu.Unlock()
 
 	tok, err := s.base.Token()
-
 	if err != nil {
 		return nil, err
 	}

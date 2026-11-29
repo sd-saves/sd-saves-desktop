@@ -1,4 +1,4 @@
-package drive
+package auth
 
 import (
 	"context"
@@ -29,9 +29,7 @@ func mockBrowser(t *testing.T) <-chan string {
 // suppressBrowser substitui openBrowserFn por uma função no-op.
 func suppressBrowser(t *testing.T) {
 	t.Helper()
-	orig := openBrowserFn
-	openBrowserFn = func(string) {}
-	t.Cleanup(func() { openBrowserFn = orig })
+	_ = mockBrowser(t)
 }
 
 // fakeTokenServer sobe um servidor HTTP fake para simular o endpoint de token OAuth.
@@ -303,12 +301,13 @@ func TestOpenBrowser_DoesNotPanic(t *testing.T) {
 
 	// Suprime a linha impressa por fmt.Println dentro de openBrowser
 	origStdout := os.Stdout
-	_, pw, err := os.Pipe()
+	pr, pw, err := os.Pipe()
 	require.NoError(t, err)
 	os.Stdout = pw
 	t.Cleanup(func() {
 		os.Stdout = origStdout
 		pw.Close()
+		pr.Close()
 	})
 
 	assert.NotPanics(t, func() {
