@@ -24,7 +24,7 @@ func init() {
 		_, _ = bundle.LoadMessageFileFS(localeFS, "locales/"+e.Name())
 	}
 
-	loc = i18n.NewLocalizer(bundle, detect(), language.English.String())
+	loc = i18n.NewLocalizer(bundle, detect())
 }
 
 // T returns the localized message for the given ID, optionally with template data.
