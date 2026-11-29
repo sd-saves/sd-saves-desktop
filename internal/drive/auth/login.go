@@ -56,7 +56,11 @@ func loginFlow(ctx context.Context, config *oauth2.Config) (*oauth2.Token, error
 
 func openBrowser(codeURL string) {
 	fmt.Println("Abra este link para autorizar o acesso ao Drive:\n" + codeURL)
-	cmd := exec.Command("xdg-open", codeURL)
+	xdgOpen, err := exec.LookPath("xdg-open")
+	if err != nil {
+		return
+	}
+	cmd := exec.Command(xdgOpen, codeURL)
 	if cmd.Start() == nil {
 		go func() { _ = cmd.Wait() }()
 	}
