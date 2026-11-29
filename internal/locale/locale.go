@@ -43,7 +43,7 @@ func T(id string, data ...map[string]any) string {
 func detect() string {
 	for _, env := range []string{"LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"} {
 		if v := os.Getenv(env); v != "" {
-			lang := strings.SplitN(v, ".", 2)[0]
+			lang, _, _ := strings.Cut(v, ".")
 			return strings.ReplaceAll(lang, "_", "-")
 		}
 	}
