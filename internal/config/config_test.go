@@ -49,7 +49,7 @@ func TestLoadOrCreate_InvalidINI(t *testing.T) {
 }
 
 func TestLoadOrCreate_StatError(t *testing.T) {
-	// Usa um arquivo regular como componente do path para forçar erro de stat
+	// Uses a regular file as a path component to force a stat error
 	dir := t.TempDir()
 	block := filepath.Join(dir, "blocking-file")
 	require.NoError(t, os.WriteFile(block, []byte("x"), 0o600))

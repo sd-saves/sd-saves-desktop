@@ -16,7 +16,7 @@ import (
 	"golang.org/x/oauth2"
 )
 
-// mockBrowser substitui openBrowserFn e envia a URL para um canal.
+// mockBrowser replaces openBrowserFn and sends the URL to a channel.
 func mockBrowser(t *testing.T) <-chan string {
 	t.Helper()
 	ch := make(chan string, 1)
@@ -26,13 +26,13 @@ func mockBrowser(t *testing.T) <-chan string {
 	return ch
 }
 
-// suppressBrowser substitui openBrowserFn por uma função no-op.
+// suppressBrowser replaces openBrowserFn with a no-op function.
 func suppressBrowser(t *testing.T) {
 	t.Helper()
 	_ = mockBrowser(t)
 }
 
-// fakeTokenServer sobe um servidor HTTP fake para simular o endpoint de token OAuth.
+// fakeTokenServer starts a fake HTTP server to simulate the OAuth token endpoint.
 func fakeTokenServer(t *testing.T, handler http.HandlerFunc) *httptest.Server {
 	t.Helper()
 	srv := httptest.NewServer(handler)
@@ -40,7 +40,7 @@ func fakeTokenServer(t *testing.T, handler http.HandlerFunc) *httptest.Server {
 	return srv
 }
 
-// fakeOAuthConfig retorna um oauth2.Config apontando para o tokenURL informado.
+// fakeOAuthConfig returns an oauth2.Config pointing to the given tokenURL.
 func fakeOAuthConfig(tokenURL string) *oauth2.Config {
 	return &oauth2.Config{
 		ClientID:     "test-client-id",
@@ -58,8 +58,8 @@ type loginFlowResult struct {
 	err error
 }
 
-// runLoginFlow executa loginFlow em background, aguarda a URL do browser,
-// dispara o callback OAuth e retorna o resultado.
+// runLoginFlow runs loginFlow in the background, waits for the browser URL,
+// fires the OAuth callback and returns the result.
 func runLoginFlow(t *testing.T, ctx context.Context, config *oauth2.Config, urlCh <-chan string) loginFlowResult {
 	t.Helper()
 	resultCh := make(chan loginFlowResult, 1)
@@ -72,13 +72,13 @@ func runLoginFlow(t *testing.T, ctx context.Context, config *oauth2.Config, urlC
 	case authURL := <-urlCh:
 		makeLoginFlowCallback(t, authURL)
 	case <-time.After(5 * time.Second):
-		t.Fatal("timeout esperando pela URL de autorização")
+		t.Fatal("timeout waiting for authorization URL")
 	}
 
 	return <-resultCh
 }
 
-// hitCallbackServer dispara uma requisição GET ao callbackServer em background.
+// hitCallbackServer sends a GET request to the callbackServer in the background.
 func hitCallbackServer(cb *callbackServer, state, query string) {
 	go func() {
 		resp, err := http.Get(cb.RedirectURL + "?state=" + state + query)
@@ -137,7 +137,7 @@ func TestCallbackHandler_ValidState_ReturnsOK(t *testing.T) {
 		assert.NoError(t, res.err)
 		assert.Equal(t, "abc123", res.code)
 	default:
-		t.Fatal("nenhum resultado enviado ao canal")
+		t.Fatal("no result sent to channel")
 	}
 }
 
@@ -155,7 +155,7 @@ func TestCallbackHandler_InvalidState_Returns400(t *testing.T) {
 
 	select {
 	case <-results:
-		t.Fatal("resultado inesperado para state inválido")
+		t.Fatal("unexpected result for invalid state")
 	default:
 	}
 }
@@ -177,7 +177,7 @@ func TestCallbackHandler_ErrorParam_Returns400(t *testing.T) {
 		assert.Error(t, res.err)
 		assert.Empty(t, res.code)
 	default:
-		t.Fatal("nenhum resultado enviado ao canal")
+		t.Fatal("no result sent to channel")
 	}
 }
 
@@ -197,7 +197,7 @@ func TestCallbackHandler_OnlyFiresOnce(t *testing.T) {
 	for range results {
 		count++
 	}
-	assert.Equal(t, 1, count, "handler deve enviar resultado apenas uma vez")
+	assert.Equal(t, 1, count, "handler should send result only once")
 }
 
 // --- callbackServer.Wait ---
@@ -232,7 +232,7 @@ func TestCallbackServer_Wait_ContextCancelled(t *testing.T) {
 
 	_, err := srv.Wait(ctx)
 	assert.Error(t, err)
-	assert.Contains(t, err.Error(), "aguardando login")
+	assert.Contains(t, err.Error(), "waiting for login")
 }
 
 // --- callbackServer.Close ---
@@ -247,7 +247,7 @@ func TestCallbackServer_Close(t *testing.T) {
 	assert.Error(t, err)
 }
 
-// --- startCallbackServer (integração) ---
+// --- startCallbackServer (integration) ---
 
 func TestStartCallbackServer_BindsPort(t *testing.T) {
 	cb, err := startCallbackServer("some-state")
@@ -293,13 +293,13 @@ func TestStartCallbackServer_RoundTrip_ErrorResponse(t *testing.T) {
 // --- openBrowser ---
 
 func TestOpenBrowser_DoesNotPanic(t *testing.T) {
-	// Cria um xdg-open fake que sai imediatamente sem abrir o browser real
+	// Creates a fake xdg-open that exits immediately without opening the real browser
 	fakeDir := t.TempDir()
 	fakeXdg := filepath.Join(fakeDir, "xdg-open")
 	require.NoError(t, os.WriteFile(fakeXdg, []byte("#!/bin/sh\nexit 0\n"), 0o755))
 	t.Setenv("PATH", fakeDir+":"+os.Getenv("PATH")) // NOSONAR - PATH controlado por t.TempDir() em ambiente de teste isolado
 
-	// Suprime a linha impressa por fmt.Println dentro de openBrowser
+	// Suppresses the line printed by fmt.Println inside openBrowser
 	origStdout := os.Stdout
 	pr, pw, err := os.Pipe()
 	require.NoError(t, err)
@@ -316,7 +316,7 @@ func TestOpenBrowser_DoesNotPanic(t *testing.T) {
 }
 
 func TestOpenBrowser_XdgOpenNotFound_DoesNotPanic(t *testing.T) {
-	t.Setenv("PATH", t.TempDir()) // NOSONAR - diretório vazio: xdg-open não existe, cobre o branch LookPath err != nil
+	t.Setenv("PATH", t.TempDir()) // NOSONAR - empty directory: xdg-open not found, covers LookPath err != nil branch
 
 	assert.NotPanics(t, func() {
 		openBrowser("https://example.com/auth?code=test")
@@ -325,7 +325,7 @@ func TestOpenBrowser_XdgOpenNotFound_DoesNotPanic(t *testing.T) {
 
 // --- loginFlow ---
 
-// makeLoginFlowCallback faz o callback OAuth para o redirectURI extraído da authURL.
+// makeLoginFlowCallback performs the OAuth callback to the redirectURI extracted from authURL.
 func makeLoginFlowCallback(t *testing.T, authURL string) {
 	t.Helper()
 
@@ -334,7 +334,7 @@ func makeLoginFlowCallback(t *testing.T, authURL string) {
 
 	redirectURI := parsed.Query().Get("redirect_uri")
 	state := parsed.Query().Get("state")
-	require.NotEmpty(t, redirectURI, "redirect_uri não encontrado na URL de autorização")
+	require.NotEmpty(t, redirectURI, "redirect_uri not found in authorization URL")
 
 	callbackURL := redirectURI + "?state=" + url.QueryEscape(state) + "&code=test-code"
 	resp, err := http.Get(callbackURL)
@@ -366,7 +366,7 @@ func TestLoginFlow_ExchangeError(t *testing.T) {
 	defer cancel()
 
 	res := runLoginFlow(t, ctx, fakeOAuthConfig(srv.URL), mockBrowser(t))
-	assert.Error(t, res.err, "Exchange deve falhar com token server retornando 400")
+	assert.Error(t, res.err, "Exchange should fail when token server returns 400")
 }
 
 func TestLoginFlow_ContextCancelled(t *testing.T) {
@@ -386,5 +386,5 @@ func TestLoginFlow_ContextCancelled(t *testing.T) {
 
 	_, err := loginFlow(ctx, config)
 	assert.Error(t, err)
-	assert.Contains(t, err.Error(), "aguardando login")
+	assert.Contains(t, err.Error(), "waiting for login")
 }

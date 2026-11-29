@@ -28,7 +28,7 @@ func GetClient(ctx context.Context) (*http.Client, error) {
 
 	config, err := getConfig(filepath.Join(dir, credentialsFile))
 	if err != nil {
-		return nil, fmt.Errorf("erro ao ler as credenciais: %v", err)
+		return nil, fmt.Errorf("reading credentials: %v", err)
 	}
 
 	token, err := loadToken(tokenPath)
@@ -38,7 +38,7 @@ func GetClient(ctx context.Context) (*http.Client, error) {
 			return nil, fmt.Errorf("login: %w", err)
 		}
 		if err := saveToken(tokenPath, token); err != nil {
-			return nil, fmt.Errorf("salvando token: %w", err)
+			return nil, fmt.Errorf("saving token: %w", err)
 		}
 	}
 
@@ -117,7 +117,7 @@ func (s *savingTokenSource) Token() (*oauth2.Token, error) {
 
 	if s.last == nil || tok.AccessToken != s.last.AccessToken {
 		if err := saveToken(s.path, tok); err != nil {
-			return nil, fmt.Errorf("salvando token renovado: %w", err)
+			return nil, fmt.Errorf("saving renewed token: %w", err)
 		}
 		s.last = tok
 	}
