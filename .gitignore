@@ -138,6 +138,7 @@ fabric.properties
 .idea/**/azureSettings.xml
 
 agents.md
+CLAUDE.md
 
 credentials.json
 client_secret*.json
