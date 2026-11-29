@@ -42,6 +42,7 @@ mv ~/Downloads/client_secret_*.json ~/.config/stardew-saves/credentials.json
 ```bash
 git clone git@github.com:<org>/desktop.git
 cd desktop
+make setup   # configura os git hooks
 go mod tidy
 go run .
 ```
