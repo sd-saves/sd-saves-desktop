@@ -88,6 +88,7 @@ rm ~/.config/stardew-saves/token.json
 - [ ] Pipeline de CI
 - [ ] Suporte a Windows
 - [ ] Internacionalização (i18n)
+- [ ] Pipeline de release com binários para download
 ## Aviso legal
 
 Este é um projeto independente, gratuito e de código aberto, feito por fãs. Não é afiliado, patrocinado nem endossado pela ConcernedApe LLC.
