@@ -12,6 +12,8 @@ import (
 	"sync"
 	"time"
 
+	"sd-saves/internal/locale"
+
 	"golang.org/x/oauth2"
 )
 
@@ -55,7 +57,7 @@ func loginFlow(ctx context.Context, config *oauth2.Config) (*oauth2.Token, error
 }
 
 func openBrowser(codeURL string) {
-	fmt.Println("Open this link to authorize Drive access:\n" + codeURL)
+	fmt.Println(locale.T("open_browser_link", map[string]any{"URL": codeURL}))
 	xdgOpen, err := exec.LookPath("xdg-open")
 	if err != nil {
 		return
@@ -128,7 +130,7 @@ func callbackHandler(state string, results chan<- callbackResult) http.HandlerFu
 		if res.err != nil {
 			http.Error(w, res.err.Error(), http.StatusBadRequest)
 		} else {
-			_, _ = fmt.Fprintln(w, "Login complete. You can close this tab")
+			_, _ = fmt.Fprintln(w, locale.T("login_complete"))
 		}
 
 		once.Do(func() { results <- res })

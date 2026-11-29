@@ -1,0 +1,20 @@
+[login_failed]
+other = "login failed: {{.Err}}"
+
+[logged_in]
+other = "Logged in successfully!"
+
+[request_failed]
+other = "request failed: {{.Err}}"
+
+[google_rejected]
+other = "Google rejected ({{.Status}}): {{.Body}}"
+
+[reading_response]
+other = "reading response: {{.Err}}"
+
+[open_browser_link]
+other = "Open this link to authorize Drive access:\n{{.URL}}"
+
+[login_complete]
+other = "Login complete. You can close this tab"

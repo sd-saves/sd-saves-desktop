@@ -1,0 +1,20 @@
+[login_failed]
+other = "login falhou: {{.Err}}"
+
+[logged_in]
+other = "Logado com sucesso!"
+
+[request_failed]
+other = "requisição falhou: {{.Err}}"
+
+[google_rejected]
+other = "Google recusou ({{.Status}}): {{.Body}}"
+
+[reading_response]
+other = "lendo resposta: {{.Err}}"
+
+[open_browser_link]
+other = "Abra este link para autorizar o acesso ao Drive:\n{{.URL}}"
+
+[login_complete]
+other = "Login concluído. Pode fechar essa aba"
