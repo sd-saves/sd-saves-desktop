@@ -35,6 +35,10 @@ components:
   cmd:
     in: "cmd/**"
 
+  # -- Tool dependencies (build tag: tools) --
+  tools:
+    in: "tools"
+
 # locale is available to all components without explicit declaration
 commonComponents:
   - locale
@@ -83,3 +87,7 @@ deps:
       - service
       - ui
       - config
+
+  # Tool dependencies: only vendor deps (build tag isolates from production code)
+  tools:
+    anyVendorDeps: true
