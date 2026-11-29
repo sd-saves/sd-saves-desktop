@@ -9,7 +9,7 @@ Sync your Stardew Valley saves with Google Drive.
 > **Fan project, unofficial.** Not affiliated with, sponsored by, or endorsed by ConcernedApe LLC.
 > Stardew Valley® is a registered trademark of ConcernedApe LLC.
 
-> **Status:** under development. Google OAuth login is working; save sync, pipelines, and remaining tests are still pending.
+> **Status:** under development. OAuth login, save directory detection, i18n, CI, and test coverage are working; save sync and release pipeline are still pending.
 
 ## Related projects
 
@@ -74,24 +74,32 @@ rm ~/.config/stardew-saves/token.json
 
 ```
 .
-├── main.go
-└── internal/
-    └── drive/
-        ├── auth.go    # config, token load/save and authenticated client
-        └── login.go   # browser login flow (callback, state, PKCE)
+├── cmd/sd-saves/main.go
+├── internal/
+│   ├── config/
+│   │   ├── config.go          # INI config load/create with defaults
+│   │   └── saveDirectory.go   # auto-detects the Stardew Valley saves folder
+│   ├── drive/
+│   │   └── auth/
+│   │       ├── auth.go        # token load/save and authenticated client
+│   │       └── login.go       # browser login flow (callback, state, PKCE)
+│   └── locale/
+│       ├── locale.go          # i18n bundle and T() helper
+│       └── locales/           # TOML translation files (en, pt-BR)
+└── Makefile                   # setup, test, build targets
 ```
 
 ## Roadmap
 
 - [x] Google OAuth login
-- [ ] Locate the game saves folder (`~/.config/StardewValley/Saves` on Linux)
+- [x] Locate the game saves folder (`~/.config/StardewValley/Saves` on Linux)
+- [x] Automated tests
+- [x] CI pipeline
+- [x] Internationalization (i18n)
 - [ ] Upload saves to Drive
 - [ ] Download saves from Drive
 - [ ] Automatic re-login when refresh token is revoked (`invalid_grant`)
-- [ ] Automated tests
-- [ ] CI pipeline
 - [ ] Windows support
-- [ ] Internationalization (i18n)
 - [ ] Release pipeline with downloadable binaries
 
 ## Legal notice
