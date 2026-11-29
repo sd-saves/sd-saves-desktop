@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/signal"
 	"sd-saves/internal/drive/auth"
+	"sd-saves/internal/locale"
 )
 
 func main() {
@@ -19,20 +20,20 @@ func main() {
 
 	client, err := auth.GetClient(ctx)
 	if err != nil {
-		log.Fatalf("login failed: %v", err)
+		log.Fatal(locale.T("login_failed", map[string]any{"Err": err}))
 	}
 
-	fmt.Println("Logged in successfully!")
+	fmt.Println(locale.T("logged_in"))
 
 	resp, err := client.Get("https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress)")
 	if err != nil {
-		log.Fatalf("request failed: %v", err)
+		log.Fatal(locale.T("request_failed", map[string]any{"Err": err}))
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
 		body, _ := io.ReadAll(resp.Body)
-		log.Fatalf("Google rejected (%s): %s", resp.Status, body)
+		log.Fatal(locale.T("google_rejected", map[string]any{"Status": resp.Status, "Body": string(body)}))
 	}
 
 	var about struct {
@@ -42,7 +43,7 @@ func main() {
 		} `json:"user"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&about); err != nil {
-		log.Fatalf("reading response: %v", err)
+		log.Fatal(locale.T("reading_response", map[string]any{"Err": err}))
 	}
 
 }
