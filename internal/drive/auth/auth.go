@@ -13,6 +13,8 @@ import (
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/google"
 	gdrive "google.golang.org/api/drive/v3"
+
+	"sd-saves/internal/locale"
 )
 
 const tokenFile = "token.json"
@@ -124,7 +126,7 @@ func (s *savingTokenSource) Token() (*oauth2.Token, error) {
 		}
 		tok, err = s.reloginFn(s.ctx, s.config)
 		if err != nil {
-			return nil, fmt.Errorf("re-login after token revocation: %w", err)
+			return nil, fmt.Errorf("%s: %w", locale.T("relogin_failed"), err)
 		}
 		s.base = s.config.TokenSource(s.ctx, tok)
 		s.last = nil

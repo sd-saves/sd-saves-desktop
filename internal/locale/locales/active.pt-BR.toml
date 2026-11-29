@@ -18,3 +18,6 @@ other = "Abra este link para autorizar o acesso ao Drive:\n{{.URL}}"
 
 [login_complete]
 other = "Login concluído. Pode fechar essa aba"
+
+[relogin_failed]
+other = "novo login após revogação do token"

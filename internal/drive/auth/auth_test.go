@@ -472,7 +472,7 @@ func TestSavingTokenSource_InvalidGrant_ReloginFails(t *testing.T) {
 	}
 
 	_, err := ts.Token()
-	assert.ErrorContains(t, err, "re-login after token revocation")
+	assert.ErrorContains(t, err, "browser closed")
 }
 
 func TestSavingTokenSource_NonInvalidGrant_DoesNotRelog(t *testing.T) {
