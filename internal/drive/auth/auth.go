@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"encoding/json/v2"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -43,9 +44,12 @@ func GetClient(ctx context.Context) (*http.Client, error) {
 	}
 
 	ts := &savingTokenSource{
-		base: config.TokenSource(ctx, token),
-		path: tokenPath,
-		last: token,
+		base:      config.TokenSource(ctx, token),
+		path:      tokenPath,
+		last:      token,
+		config:    config,
+		ctx:       ctx,
+		reloginFn: loginFlow,
 	}
 
 	return oauth2.NewClient(ctx, ts), nil
@@ -100,10 +104,13 @@ func saveToken(path string, tok *oauth2.Token) error {
 }
 
 type savingTokenSource struct {
-	mu   sync.Mutex
-	base oauth2.TokenSource
-	path string
-	last *oauth2.Token
+	mu        sync.Mutex
+	base      oauth2.TokenSource
+	path      string
+	last      *oauth2.Token
+	config    *oauth2.Config
+	ctx       context.Context
+	reloginFn func(context.Context, *oauth2.Config) (*oauth2.Token, error)
 }
 
 func (s *savingTokenSource) Token() (*oauth2.Token, error) {
@@ -112,7 +119,15 @@ func (s *savingTokenSource) Token() (*oauth2.Token, error) {
 
 	tok, err := s.base.Token()
 	if err != nil {
-		return nil, err
+		if s.reloginFn == nil || !isInvalidGrant(err) {
+			return nil, err
+		}
+		tok, err = s.reloginFn(s.ctx, s.config)
+		if err != nil {
+			return nil, fmt.Errorf("re-login after token revocation: %w", err)
+		}
+		s.base = s.config.TokenSource(s.ctx, tok)
+		s.last = nil
 	}
 
 	if s.last == nil || tok.AccessToken != s.last.AccessToken {
@@ -122,4 +137,12 @@ func (s *savingTokenSource) Token() (*oauth2.Token, error) {
 		s.last = tok
 	}
 	return tok, nil
+}
+
+func isInvalidGrant(err error) bool {
+	var re *oauth2.RetrieveError
+	if errors.As(err, &re) {
+		return re.ErrorCode == "invalid_grant"
+	}
+	return false
 }
