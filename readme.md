@@ -1,5 +1,8 @@
 # stardew-saves · desktop
 
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=victorfconti_sd-saves&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=victorfconti_sd-saves)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=victorfconti_sd-saves&metric=coverage)](https://sonarcloud.io/summary/new_code?id=victorfconti_sd-saves)
+
 Sincronização dos seus saves de Stardew Valley com o Google Drive.
 
 > **Projeto de fã, não oficial.** Sem vínculo, patrocínio ou endosso da ConcernedApe LLC.
