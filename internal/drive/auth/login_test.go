@@ -316,6 +316,14 @@ func TestOpenBrowser_DoesNotPanic(t *testing.T) {
 	})
 }
 
+func TestOpenBrowser_XdgOpenNotFound_DoesNotPanic(t *testing.T) {
+	t.Setenv("PATH", t.TempDir()) // NOSONAR - diretório vazio: xdg-open não existe, cobre o branch LookPath err != nil
+
+	assert.NotPanics(t, func() {
+		openBrowser("https://example.com/auth?code=test")
+	})
+}
+
 // --- loginFlow ---
 
 // makeLoginFlowCallback faz o callback OAuth para o redirectURI extraído da authURL.
