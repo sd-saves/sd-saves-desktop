@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/stardew-saves.iml" filepath="$PROJECT_DIR$/stardew-saves.iml" />
+      <module fileurl="file://$PROJECT_DIR$/sd-saves.iml" filepath="$PROJECT_DIR$/sd-saves.iml" />
     </modules>
   </component>
 </project>

@@ -17,6 +17,9 @@ import (
 
 const loginTimeout = 5 * time.Minute
 
+// openBrowserFn pode ser substituído em testes para suprimir a abertura do browser.
+var openBrowserFn = openBrowser
+
 func loginFlow(ctx context.Context, config *oauth2.Config) (*oauth2.Token, error) {
 
 	ctx, cancel := context.WithTimeout(ctx, loginTimeout)
@@ -35,7 +38,7 @@ func loginFlow(ctx context.Context, config *oauth2.Config) (*oauth2.Token, error
 	cfg.RedirectURL = cb.RedirectURL
 	verifier := oauth2.GenerateVerifier()
 
-	openBrowser(
+	openBrowserFn(
 		cfg.AuthCodeURL(
 			state,
 			oauth2.AccessTypeOffline,
