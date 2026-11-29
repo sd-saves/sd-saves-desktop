@@ -1,0 +1,93 @@
+version: 2
+workdir: .
+
+# Architecture layers (outer → inner):
+#
+#   cmd  →  ui  →  service  →  drive / auth
+#                            └─ config
+#
+# UI must NOT import infrastructure directly (auth, drive).
+# Service must NOT import UI.
+# locale and config are shared utilities available across all layers.
+
+components:
+  # -- Shared utilities (leaf packages) --
+  locale:
+    in: "internal/locale"
+  config:
+    in: "internal/config"
+
+  # -- Infrastructure --
+  auth:
+    in: "internal/drive/auth"
+  drive:
+    in: "internal/drive"
+
+  # -- Application services --
+  service:
+    in: "internal/service/**"
+
+  # -- Presentation / UI --
+  ui:
+    in: "internal/ui/**"
+
+  # -- Entry point --
+  cmd:
+    in: "cmd/**"
+
+  # -- Tool dependencies (build tag: tools) --
+  tools:
+    in: "tools"
+
+# locale is available to all components without explicit declaration
+commonComponents:
+  - locale
+
+deps:
+  # Leaf packages: no internal deps, only vendor/external allowed
+  locale:
+    anyVendorDeps: true
+  config:
+    anyVendorDeps: true
+
+  # Infrastructure: auth uses locale (commonComponent)
+  auth:
+    anyVendorDeps: true
+    mayDependOn:
+      - locale
+
+  # Infrastructure: drive can use auth and config
+  drive:
+    anyVendorDeps: true
+    mayDependOn:
+      - auth
+      - config
+
+  # Service layer: orchestrates infrastructure, must NOT depend on UI
+  service:
+    anyVendorDeps: true
+    mayDependOn:
+      - drive
+      - auth
+      - config
+
+  # UI layer: talks only to service, never directly to infrastructure
+  ui:
+    anyVendorDeps: true
+    mayDependOn:
+      - service
+      - config
+
+  # Entry point: wires everything together
+  cmd:
+    anyVendorDeps: true
+    mayDependOn:
+      - auth
+      - drive
+      - service
+      - ui
+      - config
+
+  # Tool dependencies: only vendor deps (build tag isolates from production code)
+  tools:
+    anyVendorDeps: true
