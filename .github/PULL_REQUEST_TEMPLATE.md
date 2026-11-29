@@ -1,19 +1,22 @@
-## O que foi feito
+## Summary
 
-<!-- Descreva as mudanças introduzidas por este PR. -->
+<!-- Describe the changes introduced by this PR and the motivation behind them. -->
 
-## Motivação
+## Type
 
-<!-- Por que essa mudança é necessária? Qual problema resolve? -->
+- [ ] Feature
+- [ ] Fix
+- [ ] Refactor
+- [ ] Chore
 
-## Como testar
+## How to test
 
-<!-- Passos para validar as mudanças. -->
+<!-- Steps to validate the changes. -->
 
 - [ ]
 
 ## Checklist
 
-- [ ] Testes passando (`go test ./...`)
-- [ ] Build sem erros (`go build ./cmd/sd-saves/`)
-- [ ] Sem regressões conhecidas
+- [ ] Tests passing (`go test ./...`)
+- [ ] Build succeeds (`go build ./cmd/sd-saves/`)
+- [ ] No known regressions
