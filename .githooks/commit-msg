@@ -1,0 +1,21 @@
+#!/usr/bin/env sh
+
+commit_msg=$(cat "$1")
+
+pattern='^(feat|fix|refactor|chore|docs|test|ci|style|perf|build|revert)(\([a-z0-9\-]+\))?: .+'
+
+if ! echo "$commit_msg" | grep -qE "$pattern"; then
+  echo ""
+  echo "  Invalid commit message format."
+  echo "  Expected: type(scope): description"
+  echo ""
+  echo "  Types: feat, fix, refactor, chore, docs, test, ci, style, perf, build, revert"
+  echo "  Examples:"
+  echo "    feat(auth): add OAuth2 PKCE support"
+  echo "    fix: handle expired refresh token"
+  echo "    chore(ci): update Go version"
+  echo ""
+  echo "  Your message: $commit_msg"
+  echo ""
+  exit 1
+fi
