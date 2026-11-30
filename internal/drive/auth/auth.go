@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"encoding/json/v2"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -12,6 +13,8 @@ import (
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/google"
 	gdrive "google.golang.org/api/drive/v3"
+
+	"sd-saves/internal/locale"
 )
 
 const tokenFile = "token.json"
@@ -43,9 +46,11 @@ func GetClient(ctx context.Context) (*http.Client, error) {
 	}
 
 	ts := &savingTokenSource{
-		base: config.TokenSource(ctx, token),
-		path: tokenPath,
-		last: token,
+		base:      config.TokenSource(ctx, token),
+		path:      tokenPath,
+		last:      token,
+		config:    config,
+		reloginFn: loginFlow,
 	}
 
 	return oauth2.NewClient(ctx, ts), nil
@@ -100,10 +105,12 @@ func saveToken(path string, tok *oauth2.Token) error {
 }
 
 type savingTokenSource struct {
-	mu   sync.Mutex
-	base oauth2.TokenSource
-	path string
-	last *oauth2.Token
+	mu        sync.Mutex
+	base      oauth2.TokenSource
+	path      string
+	last      *oauth2.Token
+	config    *oauth2.Config
+	reloginFn func(context.Context, *oauth2.Config) (*oauth2.Token, error)
 }
 
 func (s *savingTokenSource) Token() (*oauth2.Token, error) {
@@ -112,7 +119,15 @@ func (s *savingTokenSource) Token() (*oauth2.Token, error) {
 
 	tok, err := s.base.Token()
 	if err != nil {
-		return nil, err
+		if s.reloginFn == nil || !isInvalidGrant(err) {
+			return nil, err
+		}
+		tok, err = s.reloginFn(context.Background(), s.config)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", locale.T("relogin_failed"), err)
+		}
+		s.base = s.config.TokenSource(context.Background(), tok)
+		s.last = nil
 	}
 
 	if s.last == nil || tok.AccessToken != s.last.AccessToken {
@@ -122,4 +137,11 @@ func (s *savingTokenSource) Token() (*oauth2.Token, error) {
 		s.last = tok
 	}
 	return tok, nil
+}
+
+func isInvalidGrant(err error) bool {
+	if re, ok := errors.AsType[*oauth2.RetrieveError](err); ok {
+		return re.ErrorCode == "invalid_grant"
+	}
+	return false
 }

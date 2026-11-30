@@ -16,6 +16,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/oauth2"
+
+	"sd-saves/internal/locale"
 )
 
 // mockTokenSource implements oauth2.TokenSource for tests.
@@ -410,4 +412,83 @@ func TestSavingTokenSource_Token_SaveError(t *testing.T) {
 	_, err := ts.Token()
 	assert.Error(t, err)
 	assert.Contains(t, err.Error(), "saving renewed token")
+}
+
+// --- isInvalidGrant ---
+
+func TestIsInvalidGrant_True(t *testing.T) {
+	err := &oauth2.RetrieveError{ErrorCode: "invalid_grant"}
+	assert.True(t, isInvalidGrant(err))
+}
+
+func TestIsInvalidGrant_OtherRetrieveError(t *testing.T) {
+	err := &oauth2.RetrieveError{ErrorCode: "access_denied"}
+	assert.False(t, isInvalidGrant(err))
+}
+
+func TestIsInvalidGrant_NonRetrieveError(t *testing.T) {
+	assert.False(t, isInvalidGrant(errors.New("network error")))
+}
+
+// --- savingTokenSource: invalid_grant re-login ---
+
+func TestSavingTokenSource_InvalidGrant_RelogsIn(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "token.json")
+
+	newTok := &oauth2.Token{AccessToken: "new-access", RefreshToken: "new-refresh"}
+	cfg := &oauth2.Config{}
+
+	reloginCalled := false
+	ts := &savingTokenSource{
+		base:   &mockTokenSource{err: &oauth2.RetrieveError{ErrorCode: "invalid_grant"}},
+		path:   path,
+		last:   &oauth2.Token{AccessToken: "old"},
+		config: cfg,
+		reloginFn: func(_ context.Context, _ *oauth2.Config) (*oauth2.Token, error) {
+			reloginCalled = true
+			return newTok, nil
+		},
+	}
+
+	got, err := ts.Token()
+	require.NoError(t, err)
+	assert.True(t, reloginCalled)
+	assert.Equal(t, "new-access", got.AccessToken)
+
+	saved, err := loadToken(path)
+	require.NoError(t, err)
+	assert.Equal(t, "new-access", saved.AccessToken)
+}
+
+func TestSavingTokenSource_InvalidGrant_ReloginFails(t *testing.T) {
+	ts := &savingTokenSource{
+		base:   &mockTokenSource{err: &oauth2.RetrieveError{ErrorCode: "invalid_grant"}},
+		path:   "/tmp/irrelevant.json",
+		config: &oauth2.Config{},
+		reloginFn: func(_ context.Context, _ *oauth2.Config) (*oauth2.Token, error) {
+			return nil, errors.New("browser closed")
+		},
+	}
+
+	_, err := ts.Token()
+	assert.ErrorContains(t, err, locale.T("relogin_failed"))
+	assert.ErrorContains(t, err, "browser closed")
+}
+
+func TestSavingTokenSource_NonInvalidGrant_DoesNotRelog(t *testing.T) {
+	reloginCalled := false
+	ts := &savingTokenSource{
+		base:   &mockTokenSource{err: &oauth2.RetrieveError{ErrorCode: "access_denied"}},
+		path:   "/tmp/irrelevant.json",
+		config: &oauth2.Config{},
+		reloginFn: func(_ context.Context, _ *oauth2.Config) (*oauth2.Token, error) {
+			reloginCalled = true
+			return nil, nil
+		},
+	}
+
+	_, err := ts.Token()
+	assert.Error(t, err)
+	assert.False(t, reloginCalled)
 }
