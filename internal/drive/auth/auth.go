@@ -50,7 +50,6 @@ func GetClient(ctx context.Context) (*http.Client, error) {
 		path:      tokenPath,
 		last:      token,
 		config:    config,
-		ctx:       ctx,
 		reloginFn: loginFlow,
 	}
 
@@ -111,7 +110,6 @@ type savingTokenSource struct {
 	path      string
 	last      *oauth2.Token
 	config    *oauth2.Config
-	ctx       context.Context
 	reloginFn func(context.Context, *oauth2.Config) (*oauth2.Token, error)
 }
 
@@ -124,11 +122,11 @@ func (s *savingTokenSource) Token() (*oauth2.Token, error) {
 		if s.reloginFn == nil || !isInvalidGrant(err) {
 			return nil, err
 		}
-		tok, err = s.reloginFn(s.ctx, s.config)
+		tok, err = s.reloginFn(context.Background(), s.config)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", locale.T("relogin_failed"), err)
 		}
-		s.base = s.config.TokenSource(s.ctx, tok)
+		s.base = s.config.TokenSource(context.Background(), tok)
 		s.last = nil
 	}
 
@@ -142,8 +140,7 @@ func (s *savingTokenSource) Token() (*oauth2.Token, error) {
 }
 
 func isInvalidGrant(err error) bool {
-	var re *oauth2.RetrieveError
-	if errors.As(err, &re) {
+	if re, ok := errors.AsType[*oauth2.RetrieveError](err); ok {
 		return re.ErrorCode == "invalid_grant"
 	}
 	return false

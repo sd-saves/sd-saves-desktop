@@ -16,6 +16,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/oauth2"
+
+	"sd-saves/internal/locale"
 )
 
 // mockTokenSource implements oauth2.TokenSource for tests.
@@ -439,11 +441,10 @@ func TestSavingTokenSource_InvalidGrant_RelogsIn(t *testing.T) {
 
 	reloginCalled := false
 	ts := &savingTokenSource{
-		base:  &mockTokenSource{err: &oauth2.RetrieveError{ErrorCode: "invalid_grant"}},
-		path:  path,
-		last:  &oauth2.Token{AccessToken: "old"},
+		base:   &mockTokenSource{err: &oauth2.RetrieveError{ErrorCode: "invalid_grant"}},
+		path:   path,
+		last:   &oauth2.Token{AccessToken: "old"},
 		config: cfg,
-		ctx:   context.Background(),
 		reloginFn: func(_ context.Context, _ *oauth2.Config) (*oauth2.Token, error) {
 			reloginCalled = true
 			return newTok, nil
@@ -462,26 +463,25 @@ func TestSavingTokenSource_InvalidGrant_RelogsIn(t *testing.T) {
 
 func TestSavingTokenSource_InvalidGrant_ReloginFails(t *testing.T) {
 	ts := &savingTokenSource{
-		base:  &mockTokenSource{err: &oauth2.RetrieveError{ErrorCode: "invalid_grant"}},
-		path:  "/tmp/irrelevant.json",
+		base:   &mockTokenSource{err: &oauth2.RetrieveError{ErrorCode: "invalid_grant"}},
+		path:   "/tmp/irrelevant.json",
 		config: &oauth2.Config{},
-		ctx:   context.Background(),
 		reloginFn: func(_ context.Context, _ *oauth2.Config) (*oauth2.Token, error) {
 			return nil, errors.New("browser closed")
 		},
 	}
 
 	_, err := ts.Token()
+	assert.ErrorContains(t, err, locale.T("relogin_failed"))
 	assert.ErrorContains(t, err, "browser closed")
 }
 
 func TestSavingTokenSource_NonInvalidGrant_DoesNotRelog(t *testing.T) {
 	reloginCalled := false
 	ts := &savingTokenSource{
-		base:  &mockTokenSource{err: &oauth2.RetrieveError{ErrorCode: "access_denied"}},
-		path:  "/tmp/irrelevant.json",
+		base:   &mockTokenSource{err: &oauth2.RetrieveError{ErrorCode: "access_denied"}},
+		path:   "/tmp/irrelevant.json",
 		config: &oauth2.Config{},
-		ctx:   context.Background(),
 		reloginFn: func(_ context.Context, _ *oauth2.Config) (*oauth2.Token, error) {
 			reloginCalled = true
 			return nil, nil
