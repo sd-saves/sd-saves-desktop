@@ -55,6 +55,7 @@ On first run, the browser opens for you to authorize Drive access. After that, t
 - Login uses the OAuth 2.0 flow for installed apps: a temporary server starts on `127.0.0.1` on a random port to receive the Google callback.
 - The flow uses a random `state` (CSRF protection) and **PKCE**.
 - The token is automatically refreshed when it expires, and the renewed version is saved to disk.
+- If the refresh token is revoked (e.g. after 7 days in Testing mode, or manually via Google account settings), the app automatically triggers a new login instead of exiting with an error.
 - The scope used is `drive.file`: the app can only see files it created itself. **Your other Drive files are inaccessible to the app.**
 
 ### Local files
@@ -98,7 +99,7 @@ rm ~/.config/stardew-saves/token.json
 - [x] Internationalization (i18n)
 - [ ] Upload saves to Drive
 - [ ] Download saves from Drive
-- [ ] Automatic re-login when refresh token is revoked (`invalid_grant`)
+- [x] Automatic re-login when refresh token is revoked (`invalid_grant`)
 - [ ] Windows support
 - [ ] Release pipeline with downloadable binaries
 
