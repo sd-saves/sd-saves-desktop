@@ -2,11 +2,13 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"log"
 	"log/slog"
 	"os"
 	"os/signal"
+	"sd-saves/internal/drive"
 	"sd-saves/internal/locale"
 )
 
@@ -31,5 +33,16 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 
-	_ = ctx // TODO: implement commands
+	folderID, err := drive.FindOrCreateFolder(ctx, "sd-saves")
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	files, err := drive.ListFiles(ctx, folderID)
+
+	for _, f := range files {
+		fmt.Printf("name=%s id=%s\n", f.Name, f.Id)
+	}
+
 }
