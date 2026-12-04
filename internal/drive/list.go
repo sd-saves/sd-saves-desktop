@@ -4,17 +4,13 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
-	"sd-saves/internal/drive/auth"
 	"sd-saves/internal/locale"
 	"strings"
 
 	gdrive "google.golang.org/api/drive/v3"
-	"google.golang.org/api/option"
 )
 
 const folderMimeType = "application/vnd.google-apps.folder"
-
-var newServiceFn = newService
 
 func ListFiles(ctx context.Context, folderId string) ([]*gdrive.File, error) {
 	svc, err := newServiceFn(ctx)
@@ -69,13 +65,4 @@ func findFolder(svc *gdrive.Service, name string) (*gdrive.FileList, error) {
 	safeName := strings.ReplaceAll(name, "'", "\\'")
 	query := fmt.Sprintf("mimeType='%s' and name='%s' and trashed=false", folderMimeType, safeName)
 	return svc.Files.List().Q(query).Fields("files(id)").Do()
-}
-
-func newService(ctx context.Context) (*gdrive.Service, error) {
-	client, err := auth.GetClient(ctx)
-
-	if err != nil {
-		return nil, err
-	}
-	return gdrive.NewService(ctx, option.WithHTTPClient(client))
 }

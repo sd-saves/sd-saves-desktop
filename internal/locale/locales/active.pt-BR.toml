@@ -78,3 +78,18 @@ other = "callback realizado com sucesso"
 
 [log_file_close_failed]
 other = "falha ao fechar arquivo de log: {{.Err}}"
+
+[drive_uploading_file]
+other = "enviando arquivo"
+
+[drive_file_creating]
+other = "arquivo não encontrado, criando"
+
+[drive_file_updating]
+other = "arquivo já existe, atualizando"
+
+[drive_file_uploaded]
+other = "arquivo enviado"
+
+[upload_file_close_failed]
+other = "falha ao fechar arquivo de upload"
