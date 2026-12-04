@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/url"
@@ -40,6 +41,7 @@ func loginFlow(ctx context.Context, config *oauth2.Config) (*oauth2.Token, error
 	cfg.RedirectURL = cb.RedirectURL
 	verifier := oauth2.GenerateVerifier()
 
+	slog.InfoContext(ctx, locale.T("login_opening_browser"))
 	openBrowserFn(
 		cfg.AuthCodeURL(
 			state,
@@ -47,12 +49,13 @@ func loginFlow(ctx context.Context, config *oauth2.Config) (*oauth2.Token, error
 			oauth2.ApprovalForce,
 			oauth2.S256ChallengeOption(verifier)))
 
+	slog.DebugContext(ctx, locale.T("login_waiting_callback"))
 	code, err := cb.Wait(ctx)
-
 	if err != nil {
 		return nil, err
 	}
 
+	slog.DebugContext(ctx, locale.T("login_callback_received"))
 	return cfg.Exchange(ctx, code, oauth2.VerifierOption(verifier))
 }
 
@@ -109,8 +112,10 @@ func startCallbackServer(state string) (*callbackServer, error) {
 
 	go func() { _ = srv.Serve(ln) }()
 
+	port := ln.Addr().(*net.TCPAddr).Port
+	slog.Debug(locale.T("login_server_listening"), "port", port)
 	return &callbackServer{
-		RedirectURL: fmt.Sprintf("http://127.0.0.1:%d/callback", ln.Addr().(*net.TCPAddr).Port),
+		RedirectURL: fmt.Sprintf("http://127.0.0.1:%d/callback", port),
 		srv:         srv,
 		results:     results,
 	}, nil
@@ -128,8 +133,10 @@ func callbackHandler(state string, results chan<- callbackResult) http.HandlerFu
 		res := parseCallback(q)
 
 		if res.err != nil {
+			slog.Warn(locale.T("login_callback_error"), "err", res.err)
 			http.Error(w, res.err.Error(), http.StatusBadRequest)
 		} else {
+			slog.Debug(locale.T("login_callback_successful"))
 			_, _ = fmt.Fprintln(w, locale.T("login_complete"))
 		}
 

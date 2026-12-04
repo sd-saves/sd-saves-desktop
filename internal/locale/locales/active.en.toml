@@ -21,3 +21,60 @@ other = "Login complete. You can close this tab"
 
 [relogin_failed]
 other = "re-login after token revocation"
+
+[drive_listing_files]
+other = "listing files"
+
+[drive_files_listed]
+other = "files listed"
+
+[drive_folder_found]
+other = "folder found"
+
+[drive_folder_not_found_creating]
+other = "folder not found, creating"
+
+[drive_folder_created]
+other = "folder created"
+
+[auth_no_valid_token]
+other = "no valid token found, starting login flow"
+
+[auth_token_saved]
+other = "token saved"
+
+[auth_token_loaded]
+other = "token loaded from disk"
+
+[auth_refreshing_token]
+other = "refreshing token"
+
+[auth_invalid_grant]
+other = "invalid_grant detected, re-logging in"
+
+[auth_relogin_successful]
+other = "re-login successful"
+
+[auth_token_changed]
+other = "token changed, saving to disk"
+
+[login_opening_browser]
+other = "opening browser for authorization"
+
+[login_waiting_callback]
+other = "waiting for authorization callback"
+
+[login_callback_received]
+other = "authorization callback received, exchanging code"
+
+[login_server_listening]
+other = "callback server listening"
+
+[login_callback_error]
+other = "callback error"
+
+[login_callback_successful]
+other = "callback successful"
+
+[log_file_close_failed]
+other = "failed to close log file: {{.Err}}"

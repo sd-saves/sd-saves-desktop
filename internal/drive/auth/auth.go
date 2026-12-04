@@ -5,6 +5,7 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -36,6 +37,7 @@ func GetClient(ctx context.Context) (*http.Client, error) {
 
 	token, err := loadToken(tokenPath)
 	if err != nil || token.RefreshToken == "" {
+		slog.InfoContext(ctx, locale.T("auth_no_valid_token"))
 		token, err = loginFlow(ctx, config)
 		if err != nil {
 			return nil, fmt.Errorf("login: %w", err)
@@ -43,6 +45,9 @@ func GetClient(ctx context.Context) (*http.Client, error) {
 		if err := saveToken(tokenPath, token); err != nil {
 			return nil, fmt.Errorf("saving token: %w", err)
 		}
+		slog.InfoContext(ctx, locale.T("auth_token_saved"))
+	} else {
+		slog.DebugContext(ctx, locale.T("auth_token_loaded"))
 	}
 
 	ts := &savingTokenSource{
@@ -117,20 +122,24 @@ func (s *savingTokenSource) Token() (*oauth2.Token, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	slog.Debug(locale.T("auth_refreshing_token"))
 	tok, err := s.base.Token()
 	if err != nil {
 		if s.reloginFn == nil || !isInvalidGrant(err) {
 			return nil, err
 		}
+		slog.Warn(locale.T("auth_invalid_grant"))
 		tok, err = s.reloginFn(context.Background(), s.config)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", locale.T("relogin_failed"), err)
 		}
+		slog.Info(locale.T("auth_relogin_successful"))
 		s.base = s.config.TokenSource(context.Background(), tok)
 		s.last = nil
 	}
 
 	if s.last == nil || tok.AccessToken != s.last.AccessToken {
+		slog.Debug(locale.T("auth_token_changed"))
 		if err := saveToken(s.path, tok); err != nil {
 			return nil, fmt.Errorf("saving renewed token: %w", err)
 		}

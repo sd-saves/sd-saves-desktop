@@ -1,0 +1,78 @@
+package drive
+
+import (
+	"context"
+	"fmt"
+	"log/slog"
+	"sd-saves/internal/drive/auth"
+	"sd-saves/internal/locale"
+
+	gdrive "google.golang.org/api/drive/v3"
+	"google.golang.org/api/option"
+)
+
+const folderMimeType = "application/vnd.google-apps.folder"
+
+var newServiceFn = newService
+
+func ListFiles(ctx context.Context, folderId string) ([]*gdrive.File, error) {
+	svc, err := newServiceFn(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	slog.InfoContext(ctx, locale.T("drive_listing_files"), "folderId", folderId)
+	query := fmt.Sprintf("'%s' in parents and trashed = false", folderId)
+	res, err := svc.Files.List().Q(query).Fields("files(id, name, modifiedTime)").Do()
+	if err != nil {
+		return nil, err
+	}
+	slog.InfoContext(ctx, locale.T("drive_files_listed"), "count", len(res.Files))
+	return res.Files, nil
+}
+
+func FindOrCreateFolder(ctx context.Context, name string) (string, error) {
+	svc, err := newServiceFn(ctx)
+	if err != nil {
+		return "", err
+	}
+
+	res, err := findFolder(svc, name)
+	if err != nil {
+		return "", err
+	}
+
+	if len(res.Files) > 0 {
+		slog.InfoContext(ctx, locale.T("drive_folder_found"), "name", name, "id", res.Files[0].Id)
+		return res.Files[0].Id, nil
+	}
+
+	slog.InfoContext(ctx, locale.T("drive_folder_not_found_creating"), "name", name)
+	folder, err := createFolder(svc, name)
+	if err != nil {
+		return "", err
+	}
+	slog.InfoContext(ctx, locale.T("drive_folder_created"), "name", name, "id", folder.Id)
+	return folder.Id, nil
+}
+
+func createFolder(svc *gdrive.Service, name string) (*gdrive.File, error) {
+	return svc.Files.Create(&gdrive.File{
+		Name:     name,
+		MimeType: folderMimeType,
+	}).Fields("id").Do()
+}
+
+func findFolder(svc *gdrive.Service, name string) (*gdrive.FileList, error) {
+	query := fmt.Sprintf("mimeType='%s' and name='%s' and trashed=false", folderMimeType, name)
+	return svc.Files.List().Q(query).Fields("files(id)").Do()
+}
+
+func newService(ctx context.Context) (*gdrive.Service, error) {
+	client, err := auth.GetClient(ctx)
+
+	if err != nil {
+		return nil, err
+	}
+	return gdrive.NewService(ctx, option.WithHTTPClient(client))
+}
