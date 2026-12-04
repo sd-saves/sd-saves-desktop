@@ -45,4 +45,16 @@ func main() {
 		fmt.Printf("name=%s id=%s\n", f.Name, f.Id)
 	}
 
+	uploaded, err := drive.UploadFile(ctx, folderID, "testFile.xml")
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf("uploaded: name=%s id=%s\n", uploaded.Name, uploaded.Id)
+
+	files, err = drive.ListFiles(ctx, folderID)
+
+	for _, f := range files {
+		fmt.Printf("name=%s id=%s\n", f.Name, f.Id)
+	}
+
 }
