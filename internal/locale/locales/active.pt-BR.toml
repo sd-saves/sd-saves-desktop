@@ -120,3 +120,78 @@ other = "falha ao copiar conteúdo baixado"
 
 [download_file_close_failed]
 other = "falha ao fechar arquivo de download"
+
+[auth_config_dir_error]
+other = "falha ao obter diretório de configuração"
+
+[auth_credentials_error]
+other = "falha ao ler credenciais"
+
+[auth_login_flow_error]
+other = "falha no fluxo de login"
+
+[auth_save_token_error]
+other = "falha ao salvar token"
+
+[auth_token_refresh_error]
+other = "falha ao atualizar token"
+
+[auth_relogin_error]
+other = "falha no novo login"
+
+[auth_save_renewed_token_error]
+other = "falha ao salvar token renovado"
+
+[drive_service_init_error]
+other = "falha ao inicializar serviço do Drive"
+
+[drive_new_service_error]
+other = "falha ao criar serviço do Drive"
+
+[drive_list_files_api_error]
+other = "falha ao listar arquivos pela API do Drive"
+
+[drive_find_folder_error]
+other = "falha ao encontrar pasta"
+
+[drive_create_folder_error]
+other = "falha ao criar pasta"
+
+[drive_open_file_error]
+other = "falha ao abrir arquivo para upload"
+
+[drive_check_existing_error]
+other = "falha ao verificar arquivos existentes"
+
+[drive_upload_api_error]
+other = "falha ao enviar pela API do Drive"
+
+[drive_download_list_error]
+other = "falha ao encontrar arquivo para download"
+
+[drive_fetch_save_error]
+other = "falha ao baixar e salvar arquivo"
+
+[login_exchange_error]
+other = "falha ao trocar código de autorização"
+
+[login_net_listen_error]
+other = "falha ao iniciar listener de callback"
+
+[login_callback_timeout]
+other = "login expirou"
+
+[login_xdg_open_not_found]
+other = "xdg-open não encontrado, o navegador não será aberto automaticamente"
+
+[auth_token_file_read_error]
+other = "falha ao ler arquivo de token"
+
+[auth_token_file_write_error]
+other = "falha ao escrever arquivo de token"
+
+[login_server_start_error]
+other = "falha ao iniciar servidor de callback"
+
+[login_callback_wait_error]
+other = "login expirou ou foi cancelado"

@@ -25,6 +25,7 @@ const appName = "stardew-saves"
 func GetClient(ctx context.Context) (*http.Client, error) {
 	dir, err := configDir()
 	if err != nil {
+		slog.ErrorContext(ctx, locale.T("auth_config_dir_error"), "err", err)
 		return nil, err
 	}
 
@@ -32,6 +33,7 @@ func GetClient(ctx context.Context) (*http.Client, error) {
 
 	config, err := getConfig(filepath.Join(dir, credentialsFile))
 	if err != nil {
+		slog.ErrorContext(ctx, locale.T("auth_credentials_error"), "err", err)
 		return nil, fmt.Errorf("reading credentials: %v", err)
 	}
 
@@ -40,9 +42,11 @@ func GetClient(ctx context.Context) (*http.Client, error) {
 		slog.InfoContext(ctx, locale.T("auth_no_valid_token"))
 		token, err = loginFlow(ctx, config)
 		if err != nil {
+			slog.ErrorContext(ctx, locale.T("auth_login_flow_error"), "err", err)
 			return nil, fmt.Errorf("login: %w", err)
 		}
 		if err := saveToken(tokenPath, token); err != nil {
+			slog.ErrorContext(ctx, locale.T("auth_save_token_error"), "err", err)
 			return nil, fmt.Errorf("saving token: %w", err)
 		}
 		slog.InfoContext(ctx, locale.T("auth_token_saved"))
@@ -64,6 +68,7 @@ func GetClient(ctx context.Context) (*http.Client, error) {
 func configDir() (string, error) {
 	base, err := os.UserConfigDir()
 	if err != nil {
+		slog.Error(locale.T("auth_config_dir_error"), "err", err)
 		return "", err
 	}
 	dir := filepath.Join(base, appName)
@@ -73,6 +78,7 @@ func configDir() (string, error) {
 func getConfig(path string) (*oauth2.Config, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
+		slog.Error(locale.T("auth_credentials_error"), "err", err)
 		return nil, err
 	}
 	return google.ConfigFromJSON(b, gdrive.DriveScope)
@@ -81,6 +87,7 @@ func getConfig(path string) (*oauth2.Config, error) {
 func loadToken(path string) (*oauth2.Token, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
+		slog.Error(locale.T("auth_token_file_read_error"), "path", path, "err", err)
 		return nil, err
 	}
 
@@ -103,6 +110,7 @@ func saveToken(path string, tok *oauth2.Token) error {
 
 	if err := os.WriteFile(tmp, b, 0o600); err != nil {
 		_ = os.Remove(tmp)
+		slog.Error(locale.T("auth_token_file_write_error"), "path", tmp, "err", err)
 		return err
 	}
 
@@ -126,11 +134,13 @@ func (s *savingTokenSource) Token() (*oauth2.Token, error) {
 	tok, err := s.base.Token()
 	if err != nil {
 		if s.reloginFn == nil || !isInvalidGrant(err) {
+			slog.Error(locale.T("auth_token_refresh_error"), "err", err)
 			return nil, err
 		}
 		slog.Warn(locale.T("auth_invalid_grant"))
 		tok, err = s.reloginFn(context.Background(), s.config)
 		if err != nil {
+			slog.Error(locale.T("auth_relogin_error"), "err", err)
 			return nil, fmt.Errorf("%s: %w", locale.T("relogin_failed"), err)
 		}
 		slog.Info(locale.T("auth_relogin_successful"))
@@ -141,6 +151,7 @@ func (s *savingTokenSource) Token() (*oauth2.Token, error) {
 	if s.last == nil || tok.AccessToken != s.last.AccessToken {
 		slog.Info(locale.T("auth_token_changed"))
 		if err := saveToken(s.path, tok); err != nil {
+			slog.Error(locale.T("auth_save_renewed_token_error"), "err", err)
 			return nil, fmt.Errorf("saving renewed token: %w", err)
 		}
 		s.last = tok
