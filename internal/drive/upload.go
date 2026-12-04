@@ -2,12 +2,10 @@ package drive
 
 import (
 	"context"
-	"fmt"
 	"log/slog"
 	"os"
 	"path/filepath"
 	"sd-saves/internal/locale"
-	"strings"
 
 	gdrive "google.golang.org/api/drive/v3"
 )
@@ -50,13 +48,6 @@ func UploadFile(ctx context.Context, folderId string, path string) (*gdrive.File
 
 	slog.InfoContext(ctx, locale.T("drive_file_uploaded"), "name", name, "id", file.Id)
 	return file, nil
-}
-
-func listFiles(svc *gdrive.Service, folderId, name string) (*gdrive.FileList, error) {
-	safeID := strings.ReplaceAll(folderId, "'", "\\'")
-	safeName := strings.ReplaceAll(name, "'", "\\'")
-	query := fmt.Sprintf("'%s' in parents and name='%s' and trashed=false", safeID, safeName)
-	return svc.Files.List().Q(query).Fields("files(id)").Do()
 }
 
 func createFile(ctx context.Context, folderId string, name string, svc *gdrive.Service, f *os.File) (*gdrive.File, error) {

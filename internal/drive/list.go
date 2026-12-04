@@ -29,6 +29,13 @@ func ListFiles(ctx context.Context, folderId string) ([]*gdrive.File, error) {
 	return res.Files, nil
 }
 
+func listFiles(svc *gdrive.Service, folderId, name string) (*gdrive.FileList, error) {
+	safeID := strings.ReplaceAll(folderId, "'", "\\'")
+	safeName := strings.ReplaceAll(name, "'", "\\'")
+	query := fmt.Sprintf("'%s' in parents and name='%s' and trashed=false", safeID, safeName)
+	return svc.Files.List().Q(query).Fields("files(id)").Do()
+}
+
 func FindOrCreateFolder(ctx context.Context, name string) (string, error) {
 	svc, err := newServiceFn(ctx)
 	if err != nil {
