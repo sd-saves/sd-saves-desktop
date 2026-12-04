@@ -92,4 +92,4 @@ other = "file already exists, updating"
 other = "file uploaded"
 
 [upload_file_close_failed]
-other = "failed to close upload file: {{.Err}}"
+other = "failed to close upload file"
