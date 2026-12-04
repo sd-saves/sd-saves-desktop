@@ -156,3 +156,5 @@ go.work.sum
 
 coverage.html
 *.coverprofile
+
+*.log
