@@ -2,16 +2,16 @@
 
 subject=$(head -1 "$1")
 
-pattern='^(feat|fix|refactor|chore|docs|test|ci|style|perf|build|revert)(\([a-z0-9\-]+\))?: .+'
+pattern='^(feature|fix|refactor|chore|docs|test|ci|style|perf|build|revert)(\([a-z0-9\-]+\))?: .+'
 
 if ! echo "$subject" | grep -qE "$pattern"; then
   echo ""
   echo "  Invalid commit message format."
   echo "  Expected: type(scope): description"
   echo ""
-  echo "  Types: feat, fix, refactor, chore, docs, test, ci, style, perf, build, revert"
+  echo "  Types: feature, fix, refactor, chore, docs, test, ci, style, perf, build, revert"
   echo "  Examples:"
-  echo "    feat(auth): add OAuth2 PKCE support"
+  echo "    feature(auth): add OAuth2 PKCE support"
   echo "    fix: handle expired refresh token"
   echo "    chore(ci): update Go version"
   echo ""
