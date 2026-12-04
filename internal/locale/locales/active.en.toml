@@ -93,3 +93,30 @@ other = "file uploaded"
 
 [upload_file_close_failed]
 other = "failed to close upload file"
+
+[drive_downloading_file]
+other = "downloading file"
+
+[drive_file_not_found]
+other = "file not found in drive: {{.Name}}"
+
+[drive_file_downloaded]
+other = "file downloaded"
+
+[drive_file_download_error]
+other = "failed to download file: {{.Name}}"
+
+[drive_file_download_close_error]
+other = "failed to close download response"
+
+[drive_file_download_mkdir_error]
+other = "failed to create directory: {{.Path}}"
+
+[drive_file_download_create_error]
+other = "failed to create file: {{.Path}}"
+
+[drive_file_download_copy_error]
+other = "failed to copy downloaded content"
+
+[download_file_close_failed]
+other = "failed to close download file"

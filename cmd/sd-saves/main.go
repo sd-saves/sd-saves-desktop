@@ -57,4 +57,10 @@ func main() {
 		fmt.Printf("name=%s id=%s\n", f.Name, f.Id)
 	}
 
+	err = drive.DownloadFile(ctx, folderID, "testFile.xml", "testFile_downloaded.xml")
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("downloaded: testFile_downloaded.xml")
+
 }

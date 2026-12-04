@@ -93,3 +93,30 @@ other = "arquivo enviado"
 
 [upload_file_close_failed]
 other = "falha ao fechar arquivo de upload"
+
+[drive_downloading_file]
+other = "baixando arquivo"
+
+[drive_file_not_found]
+other = "arquivo não encontrado no drive: {{.Name}}"
+
+[drive_file_downloaded]
+other = "arquivo baixado"
+
+[drive_file_download_error]
+other = "falha ao baixar arquivo: {{.Name}}"
+
+[drive_file_download_close_error]
+other = "falha ao fechar resposta de download"
+
+[drive_file_download_mkdir_error]
+other = "falha ao criar diretório: {{.Path}}"
+
+[drive_file_download_create_error]
+other = "falha ao criar arquivo: {{.Path}}"
+
+[drive_file_download_copy_error]
+other = "falha ao copiar conteúdo baixado"
+
+[download_file_close_failed]
+other = "falha ao fechar arquivo de download"
