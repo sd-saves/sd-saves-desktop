@@ -47,7 +47,7 @@ func GetClient(ctx context.Context) (*http.Client, error) {
 		}
 		slog.InfoContext(ctx, locale.T("auth_token_saved"))
 	} else {
-		slog.DebugContext(ctx, locale.T("auth_token_loaded"))
+		slog.InfoContext(ctx, locale.T("auth_token_loaded"))
 	}
 
 	ts := &savingTokenSource{
@@ -122,7 +122,7 @@ func (s *savingTokenSource) Token() (*oauth2.Token, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	slog.Debug(locale.T("auth_refreshing_token"))
+	slog.Info(locale.T("auth_refreshing_token"))
 	tok, err := s.base.Token()
 	if err != nil {
 		if s.reloginFn == nil || !isInvalidGrant(err) {
@@ -139,7 +139,7 @@ func (s *savingTokenSource) Token() (*oauth2.Token, error) {
 	}
 
 	if s.last == nil || tok.AccessToken != s.last.AccessToken {
-		slog.Debug(locale.T("auth_token_changed"))
+		slog.Info(locale.T("auth_token_changed"))
 		if err := saveToken(s.path, tok); err != nil {
 			return nil, fmt.Errorf("saving renewed token: %w", err)
 		}

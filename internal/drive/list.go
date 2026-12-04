@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"sd-saves/internal/drive/auth"
 	"sd-saves/internal/locale"
+	"strings"
 
 	gdrive "google.golang.org/api/drive/v3"
 	"google.golang.org/api/option"
@@ -22,7 +23,8 @@ func ListFiles(ctx context.Context, folderId string) ([]*gdrive.File, error) {
 	}
 
 	slog.InfoContext(ctx, locale.T("drive_listing_files"), "folderId", folderId)
-	query := fmt.Sprintf("'%s' in parents and trashed = false", folderId)
+	safeID := strings.ReplaceAll(folderId, "'", "\\'")
+	query := fmt.Sprintf("'%s' in parents and trashed = false", safeID)
 	res, err := svc.Files.List().Q(query).Fields("files(id, name, modifiedTime)").Do()
 	if err != nil {
 		return nil, err
@@ -64,7 +66,8 @@ func createFolder(svc *gdrive.Service, name string) (*gdrive.File, error) {
 }
 
 func findFolder(svc *gdrive.Service, name string) (*gdrive.FileList, error) {
-	query := fmt.Sprintf("mimeType='%s' and name='%s' and trashed=false", folderMimeType, name)
+	safeName := strings.ReplaceAll(name, "'", "\\'")
+	query := fmt.Sprintf("mimeType='%s' and name='%s' and trashed=false", folderMimeType, safeName)
 	return svc.Files.List().Q(query).Fields("files(id)").Do()
 }
 
