@@ -32,6 +32,7 @@ func loginFlow(ctx context.Context, config *oauth2.Config) (*oauth2.Token, error
 
 	cb, err := startCallbackServer(state)
 	if err != nil {
+		slog.ErrorContext(ctx, locale.T("login_server_start_error"), "err", err)
 		return nil, err
 	}
 
@@ -52,17 +53,24 @@ func loginFlow(ctx context.Context, config *oauth2.Config) (*oauth2.Token, error
 	slog.InfoContext(ctx, locale.T("login_waiting_callback"))
 	code, err := cb.Wait(ctx)
 	if err != nil {
+		slog.ErrorContext(ctx, locale.T("login_callback_wait_error"), "err", err)
 		return nil, err
 	}
 
 	slog.InfoContext(ctx, locale.T("login_callback_received"))
-	return cfg.Exchange(ctx, code, oauth2.VerifierOption(verifier))
+	tok, err := cfg.Exchange(ctx, code, oauth2.VerifierOption(verifier))
+	if err != nil {
+		slog.ErrorContext(ctx, locale.T("login_exchange_error"), "err", err)
+		return nil, err
+	}
+	return tok, nil
 }
 
 func openBrowser(codeURL string) {
 	fmt.Println(locale.T("open_browser_link", map[string]any{"URL": codeURL}))
 	xdgOpen, err := exec.LookPath("xdg-open")
 	if err != nil {
+		slog.Warn(locale.T("login_xdg_open_not_found"))
 		return
 	}
 	cmd := exec.Command(xdgOpen, codeURL)
@@ -93,6 +101,7 @@ func (s *callbackServer) Wait(ctx context.Context) (string, error) {
 	case res := <-s.results:
 		return res.code, res.err
 	case <-ctx.Done():
+		slog.WarnContext(ctx, locale.T("login_callback_timeout"), "err", ctx.Err())
 		return "", fmt.Errorf("waiting for login: %w", ctx.Err())
 	}
 }
@@ -101,6 +110,7 @@ func startCallbackServer(state string) (*callbackServer, error) {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 
 	if err != nil {
+		slog.Error(locale.T("login_net_listen_error"), "err", err)
 		return nil, err
 	}
 

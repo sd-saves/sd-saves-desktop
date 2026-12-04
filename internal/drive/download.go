@@ -15,6 +15,7 @@ import (
 func DownloadFile(ctx context.Context, folderId, name, destPath string) error {
 	svc, err := newServiceFn(ctx)
 	if err != nil {
+		slog.ErrorContext(ctx, locale.T("drive_new_service_error"), "err", err)
 		return err
 	}
 
@@ -22,6 +23,7 @@ func DownloadFile(ctx context.Context, folderId, name, destPath string) error {
 
 	res, err := listFiles(svc, folderId, name)
 	if err != nil {
+		slog.ErrorContext(ctx, locale.T("drive_download_list_error"), "name", name, "err", err)
 		return err
 	}
 	if len(res.Files) == 0 {
@@ -29,6 +31,7 @@ func DownloadFile(ctx context.Context, folderId, name, destPath string) error {
 	}
 
 	if err := fetchAndSave(ctx, svc, res.Files[0].Id, destPath, name); err != nil {
+		slog.ErrorContext(ctx, locale.T("drive_fetch_save_error"), "name", name, "dest", destPath, "err", err)
 		return err
 	}
 
@@ -40,6 +43,7 @@ func fetchAndSave(ctx context.Context, svc *gdrive.Service, fileId, destPath, na
 	resp, err := svc.Files.Get(fileId).Context(ctx).Download()
 
 	if err != nil {
+		slog.ErrorContext(ctx, locale.T("drive_file_download_error", map[string]any{"Name": name}), "err", err)
 		return fmt.Errorf("%s", locale.T("drive_file_download_error", map[string]any{"Name": name}))
 	}
 
@@ -50,12 +54,14 @@ func fetchAndSave(ctx context.Context, svc *gdrive.Service, fileId, destPath, na
 	}()
 
 	if err := os.MkdirAll(filepath.Dir(destPath), 0o700); err != nil {
+		slog.ErrorContext(ctx, locale.T("drive_file_download_mkdir_error", map[string]any{"Path": destPath}), "err", err)
 		return fmt.Errorf("%s", locale.T("drive_file_download_mkdir_error", map[string]any{"Path": destPath}))
 	}
 
 	f, err := os.Create(destPath)
 
 	if err != nil {
+		slog.ErrorContext(ctx, locale.T("drive_file_download_create_error", map[string]any{"Path": destPath}), "err", err)
 		return fmt.Errorf("%s", locale.T("drive_file_download_create_error", map[string]any{"Path": destPath}))
 	}
 

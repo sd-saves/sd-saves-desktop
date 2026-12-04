@@ -120,3 +120,78 @@ other = "failed to copy downloaded content"
 
 [download_file_close_failed]
 other = "failed to close download file"
+
+[auth_config_dir_error]
+other = "failed to get config directory"
+
+[auth_credentials_error]
+other = "failed to read credentials"
+
+[auth_login_flow_error]
+other = "login flow failed"
+
+[auth_save_token_error]
+other = "failed to save token"
+
+[auth_token_refresh_error]
+other = "token refresh failed"
+
+[auth_relogin_error]
+other = "re-login failed"
+
+[auth_save_renewed_token_error]
+other = "failed to save renewed token"
+
+[drive_service_init_error]
+other = "failed to initialize drive service"
+
+[drive_new_service_error]
+other = "failed to create drive service"
+
+[drive_list_files_api_error]
+other = "failed to list files via drive API"
+
+[drive_find_folder_error]
+other = "failed to find folder"
+
+[drive_create_folder_error]
+other = "failed to create folder"
+
+[drive_open_file_error]
+other = "failed to open file for upload"
+
+[drive_check_existing_error]
+other = "failed to check existing files"
+
+[drive_upload_api_error]
+other = "failed to upload via drive API"
+
+[drive_download_list_error]
+other = "failed to find file for download"
+
+[drive_fetch_save_error]
+other = "failed to fetch and save file"
+
+[login_exchange_error]
+other = "failed to exchange authorization code"
+
+[login_net_listen_error]
+other = "failed to start callback listener"
+
+[login_callback_timeout]
+other = "login timed out"
+
+[login_xdg_open_not_found]
+other = "xdg-open not found, browser will not open automatically"
+
+[auth_token_file_read_error]
+other = "failed to read token file"
+
+[auth_token_file_write_error]
+other = "failed to write token file"
+
+[login_server_start_error]
+other = "failed to start callback server"
+
+[login_callback_wait_error]
+other = "login timed out or was cancelled"

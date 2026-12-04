@@ -13,6 +13,7 @@ import (
 func UploadFile(ctx context.Context, folderId string, path string) (*gdrive.File, error) {
 	svc, err := newServiceFn(ctx)
 	if err != nil {
+		slog.ErrorContext(ctx, locale.T("drive_new_service_error"), "err", err)
 		return nil, err
 	}
 
@@ -21,6 +22,7 @@ func UploadFile(ctx context.Context, folderId string, path string) (*gdrive.File
 
 	f, err := os.Open(path)
 	if err != nil {
+		slog.ErrorContext(ctx, locale.T("drive_open_file_error"), "path", path, "err", err)
 		return nil, err
 	}
 
@@ -32,6 +34,7 @@ func UploadFile(ctx context.Context, folderId string, path string) (*gdrive.File
 
 	res, err := listFiles(svc, folderId, name)
 	if err != nil {
+		slog.ErrorContext(ctx, locale.T("drive_check_existing_error"), "name", name, "err", err)
 		return nil, err
 	}
 
@@ -43,6 +46,7 @@ func UploadFile(ctx context.Context, folderId string, path string) (*gdrive.File
 	}
 
 	if err != nil {
+		slog.ErrorContext(ctx, locale.T("drive_upload_api_error"), "name", name, "err", err)
 		return nil, err
 	}
 
