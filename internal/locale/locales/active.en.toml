@@ -195,3 +195,81 @@ other = "failed to start callback server"
 
 [login_callback_wait_error]
 other = "login timed out or was cancelled"
+
+[saves_selected_count]
+other = "{{.Count}} selected"
+
+[col_save]
+other = "Save"
+
+[col_local]
+other = "Local (PC)"
+
+[col_cloud]
+other = "Cloud"
+
+[col_status]
+other = "Status"
+
+[col_action]
+other = "Action"
+
+[save_status_local_newer]
+other = "Local is newer"
+
+[save_status_cloud_newer]
+other = "Cloud is newer"
+
+[save_status_local_only]
+other = "Local only"
+
+[save_status_cloud_only]
+other = "Cloud only"
+
+[save_status_synced]
+other = "Synced"
+
+[action_send]
+other = "Upload"
+
+[action_download]
+other = "Download"
+
+[btn_download]
+other = "Download"
+
+[btn_upload]
+other = "Upload"
+
+[menu_save_to_game]
+other = "Save to game folder"
+
+[menu_save_to_downloads]
+other = "Download copy to Downloads"
+
+[app_title]
+other = "Save Sync"
+
+[app_subtitle]
+other = "Stardew Valley · PC → Android"
+
+[drive_connected]
+other = "Google Drive"
+
+[btn_refresh]
+other = "Refresh"
+
+[filter_newest]
+other = "most recent"
+
+[filter_oldest]
+other = "oldest"
+
+[action_overwrite_cloud]
+other = "Overwrite cloud"
+
+[action_overwrite_local]
+other = "Overwrite local"
+
+[saves_nothing_to_do]
+other = "Nothing to do"

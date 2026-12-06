@@ -195,3 +195,81 @@ other = "falha ao iniciar servidor de callback"
 
 [login_callback_wait_error]
 other = "login expirou ou foi cancelado"
+
+[saves_selected_count]
+other = "{{.Count}} selecionado(s)"
+
+[col_save]
+other = "Save"
+
+[col_local]
+other = "Local (PC)"
+
+[col_cloud]
+other = "Nuvem"
+
+[col_status]
+other = "Status"
+
+[col_action]
+other = "Ação"
+
+[save_status_local_newer]
+other = "Local mais recente"
+
+[save_status_cloud_newer]
+other = "Nuvem mais recente"
+
+[save_status_local_only]
+other = "Só local"
+
+[save_status_cloud_only]
+other = "Só na nuvem"
+
+[save_status_synced]
+other = "Sincronizado"
+
+[action_send]
+other = "Enviar"
+
+[action_download]
+other = "Baixar"
+
+[btn_download]
+other = "Baixar"
+
+[btn_upload]
+other = "Enviar"
+
+[menu_save_to_game]
+other = "Salvar na pasta do jogo"
+
+[menu_save_to_downloads]
+other = "Baixar cópia para Downloads"
+
+[app_title]
+other = "Save Sync"
+
+[app_subtitle]
+other = "Stardew Valley · PC → Android"
+
+[drive_connected]
+other = "Google Drive"
+
+[btn_refresh]
+other = "Atualizar"
+
+[filter_newest]
+other = "mais recente"
+
+[filter_oldest]
+other = "mais antigo"
+
+[action_overwrite_cloud]
+other = "Sobrescrever nuvem"
+
+[action_overwrite_local]
+other = "Sobrescrever local"
+
+[saves_nothing_to_do]
+other = "Nada a fazer"
