@@ -1,11 +1,8 @@
 package screen
 
 import (
-	"bytes"
-	"image"
+	_ "embed"
 	"image/color"
-	"image/png"
-	"math"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/canvas"
@@ -18,6 +15,9 @@ import (
 	uitheme "sd-saves/internal/ui/theme"
 )
 
+//go:embed assets/logo.png
+var logoBytes []byte
+
 const (
 	colCheckWidth  float32 = 30
 	colSaveWidth   float32 = 200
@@ -26,47 +26,7 @@ const (
 	colActionWidth float32 = 290
 )
 
-var logoResource = fyne.NewStaticResource("logo.png", generateLogoPNG())
-
-func generateLogoPNG() []byte {
-	const size = 64
-	img := image.NewNRGBA(image.Rect(0, 0, size, size))
-	amber := color.NRGBA{R: 0xe8, G: 0xa9, B: 0x3a, A: 0xff}
-	scale := float64(size) / 100.0
-
-	stroke := func(x0, y0, x1, y1, x2, y2, x3, y3 float64) {
-		for i := 0; i <= 120; i++ {
-			t := float64(i) / 120.0
-			mt := 1 - t
-			px := mt*mt*mt*x0 + 3*mt*mt*t*x1 + 3*mt*t*t*x2 + t*t*t*x3
-			py := mt*mt*mt*y0 + 3*mt*mt*t*y1 + 3*mt*t*t*y2 + t*t*t*y3
-			cx, cy := int(math.Round(px*scale)), int(math.Round(py*scale))
-			for dy := -2; dy <= 2; dy++ {
-				for dx := -2; dx <= 2; dx++ {
-					if dx*dx+dy*dy <= 5 {
-						nx, ny := cx+dx, cy+dy
-						if nx >= 0 && nx < size && ny >= 0 && ny < size {
-							img.Set(nx, ny, amber)
-						}
-					}
-				}
-			}
-		}
-	}
-
-	// caule
-	stroke(50, 90, 50, 78, 49, 68, 47, 58)
-	// folha esquerda
-	stroke(47, 58, 34, 62, 20, 56, 14, 42)
-	stroke(14, 42, 28, 38, 42, 44, 47, 58)
-	// folha direita
-	stroke(47, 58, 46, 40, 56, 22, 76, 14)
-	stroke(76, 14, 80, 34, 68, 52, 47, 58)
-
-	var buf bytes.Buffer
-	_ = png.Encode(&buf, img)
-	return buf.Bytes()
-}
+var logoResource = fyne.NewStaticResource("logo.png", logoBytes)
 
 type saveStatus string
 
