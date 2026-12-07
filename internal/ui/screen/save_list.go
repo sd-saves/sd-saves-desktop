@@ -3,6 +3,7 @@ package screen
 import (
 	_ "embed"
 	"image/color"
+	"sort"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/canvas"
@@ -55,60 +56,145 @@ var mockSaves = []*saveEntry{
 	{Name: "Cooperativa", Subtitle: "Coop_305100077 · Ano 1 · Primavera 22", LocalAt: "12/09 22:05", CloudAt: "12/09 22:05", Status: statusSynced},
 }
 
+// saveListScreen holds all state for the save list screen.
+type saveListScreen struct {
+	saves        []*saveEntry
+	window       fyne.Window
+	countLabel   *widget.Label
+	rowChecks    []*widget.Check
+	rowRefreshes []func()
+	rowsBox      *fyne.Container
+	menuBtn      *widget.Button
+}
+
 func NewSaveList(w fyne.Window) fyne.CanvasObject {
-	saves := mockSaves
-	countLabel := widget.NewLabel("")
+	s := &saveListScreen{window: w, saves: mockSaves}
+	return s.build()
+}
 
-	rowChecks    := make([]*widget.Check, len(saves))
-	rowRefreshes := make([]func(), len(saves))
-	onSelect := func() { updateCount(saves, countLabel) }
-	onSelectAll := func(v bool) {
-		for i, s := range saves {
-			s.selected = v
-			if rowChecks[i] != nil {
-				rowChecks[i].SetChecked(v)
-			}
-			if rowRefreshes[i] != nil {
-				rowRefreshes[i]()
-			}
-		}
-		updateCount(saves, countLabel)
-	}
-
-	rows := make([]fyne.CanvasObject, 0, len(saves)+2)
-	rows = append(rows, paddedRow(hPadded(16, newTableHeader(onSelectAll))), widget.NewSeparator())
-	for i, s := range saves {
-		chk, row, refresh := newTableRow(s, onSelect)
-		rowChecks[i] = chk
-		rowRefreshes[i] = refresh
-		rows = append(rows, row)
-	}
-
-	var menuBtn *widget.Button
-	menuBtn = widget.NewButton("▼", func() {
-		menu := fyne.NewMenu("",
-			fyne.NewMenuItem(locale.T("menu_save_to_game"), func() {}),
-			fyne.NewMenuItem(locale.T("menu_save_to_downloads"), func() {}),
-		)
-		abs := fyne.CurrentApp().Driver().AbsolutePositionForObject(menuBtn)
-		pos := fyne.NewPos(abs.X, abs.Y+menuBtn.Size().Height)
-		widget.ShowPopUpMenuAtPosition(menu, w.Canvas(), pos)
-	})
+func (s *saveListScreen) build() fyne.CanvasObject {
+	s.countLabel = widget.NewLabel("")
+	s.rowChecks = make([]*widget.Check, len(s.saves))
+	s.rowRefreshes = make([]func(), len(s.saves))
+	s.menuBtn = widget.NewButton("▼", s.onDownloadMenu)
+	s.rowsBox = s.buildRows()
 
 	return container.NewBorder(
 		container.NewVBox(
 			hPadded(16, newAppHeader()),
 			widget.NewSeparator(),
-			hPadded(16, newPathBar()),
+			hPadded(16, s.pathBar()),
 		),
 		container.NewVBox(
 			widget.NewSeparator(),
-			hPadded(16, newFooter(countLabel, menuBtn)),
+			hPadded(16, s.footer()),
 		),
 		nil, nil,
-		container.NewVScroll(container.NewVBox(rows...)),
+		container.NewVScroll(s.rowsBox),
 	)
 }
+
+func (s *saveListScreen) buildRows() *fyne.Container {
+	rows := make([]fyne.CanvasObject, 0, len(s.saves)+2)
+	rows = append(rows, paddedRow(hPadded(16, newTableHeader(s.onSelectAll))), widget.NewSeparator())
+	for i, entry := range s.saves {
+		chk, row, refresh := newTableRow(entry, s.updateCount)
+		s.rowChecks[i] = chk
+		s.rowRefreshes[i] = refresh
+		rows = append(rows, row)
+	}
+	return container.NewVBox(rows...)
+}
+
+func (s *saveListScreen) refreshRows() {
+	s.rowChecks = make([]*widget.Check, len(s.saves))
+	s.rowRefreshes = make([]func(), len(s.saves))
+	newBox := s.buildRows()
+	s.rowsBox.Objects = newBox.Objects
+	s.rowsBox.Refresh()
+}
+
+func (s *saveListScreen) onSelectAll(v bool) {
+	for i, entry := range s.saves {
+		entry.selected = v
+		if s.rowChecks[i] != nil {
+			s.rowChecks[i].SetChecked(v)
+		}
+		if s.rowRefreshes[i] != nil {
+			s.rowRefreshes[i]()
+		}
+	}
+	s.updateCount()
+}
+
+func (s *saveListScreen) onFilter(selected string) {
+	if selected == locale.T("filter_newest") {
+		sort.Slice(s.saves, func(i, j int) bool { return s.saves[i].LocalAt > s.saves[j].LocalAt })
+	} else {
+		sort.Slice(s.saves, func(i, j int) bool { return s.saves[i].LocalAt < s.saves[j].LocalAt })
+	}
+	s.refreshRows()
+}
+
+func (s *saveListScreen) onDownloadMenu() {
+	menu := fyne.NewMenu("",
+		fyne.NewMenuItem(locale.T("menu_save_to_game"), func() {}),
+		fyne.NewMenuItem(locale.T("menu_save_to_downloads"), func() {}),
+	)
+	abs := fyne.CurrentApp().Driver().AbsolutePositionForObject(s.menuBtn)
+	pos := fyne.NewPos(abs.X, abs.Y+s.menuBtn.Size().Height)
+	widget.ShowPopUpMenuAtPosition(menu, s.window.Canvas(), pos)
+}
+
+func (s *saveListScreen) updateCount() {
+	n := 0
+	for _, entry := range s.saves {
+		if entry.selected {
+			n++
+		}
+	}
+	if n == 0 {
+		s.countLabel.SetText("")
+	} else {
+		s.countLabel.SetText(locale.T("saves_selected_count", map[string]any{"Count": n}))
+	}
+}
+
+func (s *saveListScreen) pathBar() fyne.CanvasObject {
+	pathLbl := canvas.NewText("~/.config/StardewValley/Saves", uitheme.ColorTextSec)
+	pathLbl.TextSize = 12
+
+	filter := widget.NewRadioGroup([]string{
+		locale.T("filter_newest"),
+		locale.T("filter_oldest"),
+	}, s.onFilter)
+	filter.SetSelected(locale.T("filter_newest"))
+	filter.Horizontal = true
+
+	return container.New(layout.NewHBoxLayout(),
+		pathLbl,
+		layout.NewSpacer(),
+		filter,
+	)
+}
+
+func (s *saveListScreen) footer() fyne.CanvasObject {
+	downloadBtn := widget.NewButton(locale.T("btn_download"), func() {})
+	downloadBtn.Importance = widget.HighImportance
+
+	uploadBtn := widget.NewButton(locale.T("btn_upload"), func() {})
+	uploadBtn.Importance = widget.HighImportance
+
+	return container.New(layout.NewHBoxLayout(),
+		s.countLabel,
+		layout.NewSpacer(),
+		downloadBtn,
+		s.menuBtn,
+		uploadBtn,
+	)
+}
+
+// — pure helpers — //
 
 func newAppHeader() fyne.CanvasObject {
 	logo := canvas.NewImageFromResource(logoResource)
@@ -139,24 +225,6 @@ func newAppHeader() fyne.CanvasObject {
 		driveStatus,
 		refreshBtn,
 		settingsBtn,
-	)
-}
-
-func newPathBar() fyne.CanvasObject {
-	pathLbl := canvas.NewText("~/.config/StardewValley/Saves", uitheme.ColorTextSec)
-	pathLbl.TextSize = 12
-
-	filter := widget.NewRadioGroup([]string{
-		locale.T("filter_newest"),
-		locale.T("filter_oldest"),
-	}, func(string) {})
-	filter.SetSelected(locale.T("filter_newest"))
-	filter.Horizontal = true
-
-	return container.New(layout.NewHBoxLayout(),
-		pathLbl,
-		layout.NewSpacer(),
-		filter,
 	)
 }
 
@@ -269,35 +337,5 @@ func newActionCell(s *saveEntry) fyne.CanvasObject {
 		lbl := canvas.NewText(locale.T("saves_nothing_to_do"), uitheme.ColorTextSec)
 		lbl.TextSize = 13
 		return lbl
-	}
-}
-
-func newFooter(countLabel *widget.Label, menuBtn *widget.Button) fyne.CanvasObject {
-	downloadBtn := widget.NewButton(locale.T("btn_download"), func() {})
-	downloadBtn.Importance = widget.HighImportance
-
-	uploadBtn := widget.NewButton(locale.T("btn_upload"), func() {})
-	uploadBtn.Importance = widget.HighImportance
-
-	return container.New(layout.NewHBoxLayout(),
-		countLabel,
-		layout.NewSpacer(),
-		downloadBtn,
-		menuBtn,
-		uploadBtn,
-	)
-}
-
-func updateCount(saves []*saveEntry, countLabel *widget.Label) {
-	n := 0
-	for _, s := range saves {
-		if s.selected {
-			n++
-		}
-	}
-	if n == 0 {
-		countLabel.SetText("")
-	} else {
-		countLabel.SetText(locale.T("saves_selected_count", map[string]any{"Count": n}))
 	}
 }
