@@ -3,7 +3,19 @@ package screen
 import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/widget"
 )
+
+func indexedRadioGroup(options []string, onChange func(int)) *widget.RadioGroup {
+	return widget.NewRadioGroup(options, func(selected string) {
+		for i, o := range options {
+			if o == selected {
+				onChange(i)
+				return
+			}
+		}
+	})
+}
 
 type fixedWidthLayout struct{ width float32 }
 

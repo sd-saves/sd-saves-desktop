@@ -127,8 +127,8 @@ func (s *saveListScreen) onSelectAll(v bool) {
 	s.updateCount()
 }
 
-func (s *saveListScreen) onFilter(selected string) {
-	if selected == locale.T("filter_newest") {
+func (s *saveListScreen) onFilter(newest bool) {
+	if newest {
 		sort.Slice(s.saves, func(i, j int) bool { return s.saves[i].LocalAt > s.saves[j].LocalAt })
 	} else {
 		sort.Slice(s.saves, func(i, j int) bool { return s.saves[i].LocalAt < s.saves[j].LocalAt })
@@ -164,11 +164,9 @@ func (s *saveListScreen) pathBar() fyne.CanvasObject {
 	pathLbl := canvas.NewText("~/.config/StardewValley/Saves", uitheme.ColorTextSec)
 	pathLbl.TextSize = 12
 
-	filter := widget.NewRadioGroup([]string{
-		locale.T("filter_newest"),
-		locale.T("filter_oldest"),
-	}, s.onFilter)
-	filter.SetSelected(locale.T("filter_newest"))
+	opts := []string{locale.T("filter_newest"), locale.T("filter_oldest")}
+	filter := indexedRadioGroup(opts, func(i int) { s.onFilter(i == 0) })
+	filter.SetSelected(opts[0])
 	filter.Horizontal = true
 
 	return container.New(layout.NewHBoxLayout(),

@@ -158,3 +158,5 @@ coverage.html
 *.coverprofile
 
 *.log
+
+testFile*.xml
