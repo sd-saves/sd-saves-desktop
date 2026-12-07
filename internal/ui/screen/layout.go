@@ -17,8 +17,8 @@ func (l *fixedWidthLayout) Layout(objects []fyne.CanvasObject, size fyne.Size) {
 func (l *fixedWidthLayout) MinSize(objects []fyne.CanvasObject) fyne.Size {
 	h := float32(0)
 	for _, o := range objects {
-		if min := o.MinSize(); min.Height > h {
-			h = min.Height
+		if minSize := o.MinSize(); minSize.Height > h {
+			h = minSize.Height
 		}
 	}
 	return fyne.NewSize(l.width, h)
@@ -40,8 +40,8 @@ func (l *vertPadLayout) Layout(objects []fyne.CanvasObject, size fyne.Size) {
 func (l *vertPadLayout) MinSize(objects []fyne.CanvasObject) fyne.Size {
 	h := float32(0)
 	for _, o := range objects {
-		if min := o.MinSize(); min.Height > h {
-			h = min.Height
+		if minSize := o.MinSize(); minSize.Height > h {
+			h = minSize.Height
 		}
 	}
 	return fyne.NewSize(0, h+2*l.pad)
@@ -63,12 +63,12 @@ func (l *hPadLayout) Layout(objects []fyne.CanvasObject, size fyne.Size) {
 func (l *hPadLayout) MinSize(objects []fyne.CanvasObject) fyne.Size {
 	w, h := float32(0), float32(0)
 	for _, o := range objects {
-		min := o.MinSize()
-		if min.Width > w {
-			w = min.Width
+		minSize := o.MinSize()
+		if minSize.Width > w {
+			w = minSize.Width
 		}
-		if min.Height > h {
-			h = min.Height
+		if minSize.Height > h {
+			h = minSize.Height
 		}
 	}
 	return fyne.NewSize(w+2*l.pad, h)
