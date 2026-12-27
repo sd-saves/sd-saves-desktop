@@ -27,9 +27,13 @@ components:
   service:
     in: "internal/service/**"
 
+  # -- UI theme (shared within UI layer) --
+  uitheme:
+    in: "internal/ui/theme"
+
   # -- Presentation / UI --
   ui:
-    in: "internal/ui/**"
+    in: "internal/ui/screen/**"
 
   # -- Entry point --
   cmd:
@@ -71,12 +75,17 @@ deps:
       - auth
       - config
 
+  # UI theme: shared styling, no internal deps
+  uitheme:
+    anyVendorDeps: true
+
   # UI layer: talks only to service, never directly to infrastructure
   ui:
     anyVendorDeps: true
     mayDependOn:
       - service
       - config
+      - uitheme
 
   # Entry point: wires everything together
   cmd:
@@ -86,6 +95,7 @@ deps:
       - drive
       - service
       - ui
+      - uitheme
       - config
 
   # Tool dependencies: only vendor deps (build tag isolates from production code)

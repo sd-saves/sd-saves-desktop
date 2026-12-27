@@ -1,15 +1,14 @@
-# stardew-saves · desktop
+# sd-saves · desktop
 
-[![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=sd-saves_sd-saves-desktop&metric=alert_status&token=70e8e34b608c4e1096a55a65f7c6286bf818ab2e)](https://sonarcloud.io/summary/new_code?id=sd-saves_sd-saves-desktop)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=sd-saves_sd-saves-desktop&metric=coverage&token=70e8e34b608c4e1096a55a65f7c6286bf818ab2e)](https://sonarcloud.io/summary/new_code?id=sd-saves_sd-saves-desktop)
-[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=sd-saves_sd-saves-desktop&metric=reliability_rating&token=70e8e34b608c4e1096a55a65f7c6286bf818ab2e)](https://sonarcloud.io/summary/new_code?id=sd-saves_sd-saves-desktop)
+[![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=sd-saves_sd-saves-desktop&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=sd-saves_sd-saves-desktop)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=sd-saves_sd-saves-desktop&metric=coverage)](https://sonarcloud.io/summary/new_code?id=sd-saves_sd-saves-desktop)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=sd-saves_sd-saves-desktop&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=sd-saves_sd-saves-desktop)
 
 Sync your Stardew Valley saves with Google Drive.
 
-> **Fan project, unofficial.** Not affiliated with, sponsored by, or endorsed by ConcernedApe LLC.
-> Stardew Valley® is a registered trademark of ConcernedApe LLC.
+> **Fan project, unofficial.**
 
-> **Status:** under development. OAuth login, save directory detection, i18n, CI, and test coverage are working; save sync and release pipeline are still pending.
+> **Status:** under development.
 
 ## Related projects
 

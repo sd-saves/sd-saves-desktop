@@ -1,15 +1,16 @@
 package main
 
 import (
-	"context"
-	"fmt"
 	"io"
 	"log"
 	"log/slog"
 	"os"
-	"os/signal"
-	"sd-saves/internal/drive"
 	"sd-saves/internal/locale"
+	"sd-saves/internal/ui/screen"
+	uitheme "sd-saves/internal/ui/theme"
+
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/app"
 )
 
 func main() {
@@ -30,37 +31,10 @@ func main() {
 		&slog.HandlerOptions{Level: slog.LevelInfo},
 	)))
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
-	defer stop()
-
-	folderID, err := drive.FindOrCreateFolder(ctx, "sd-saves")
-
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	files, err := drive.ListFiles(ctx, folderID)
-
-	for _, f := range files {
-		fmt.Printf("name=%s id=%s\n", f.Name, f.Id)
-	}
-
-	uploaded, err := drive.UploadFile(ctx, folderID, "testFile.xml")
-	if err != nil {
-		log.Fatal(err)
-	}
-	fmt.Printf("uploaded: name=%s id=%s\n", uploaded.Name, uploaded.Id)
-
-	files, err = drive.ListFiles(ctx, folderID)
-
-	for _, f := range files {
-		fmt.Printf("name=%s id=%s\n", f.Name, f.Id)
-	}
-
-	err = drive.DownloadFile(ctx, folderID, "testFile.xml", "testFile_downloaded.xml")
-	if err != nil {
-		log.Fatal(err)
-	}
-	fmt.Println("downloaded: testFile_downloaded.xml")
-
+	a := app.New()
+	a.Settings().SetTheme(uitheme.Theme{})
+	w := a.NewWindow("sd-saves")
+	w.SetContent(screen.NewSaveList(w))
+	w.Resize(fyne.NewSize(1024, 560))
+	w.ShowAndRun()
 }
