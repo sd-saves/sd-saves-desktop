@@ -128,6 +128,7 @@ func (s *saveListScreen) onSelectAll(v bool) {
 }
 
 func (s *saveListScreen) onFilter(newest bool) {
+	// TODO: LocalAt is a display string (DD/MM HH:MM); replace with time.Time when real data is wired.
 	if newest {
 		sort.Slice(s.saves, func(i, j int) bool { return s.saves[i].LocalAt > s.saves[j].LocalAt })
 	} else {
@@ -294,8 +295,25 @@ func newTimestamp(t string, isNewer bool) fyne.CanvasObject {
 	return lbl
 }
 
+func statusLabel(s saveStatus) string {
+	switch s {
+	case statusLocalNewer:
+		return locale.T("save_status_local_newer")
+	case statusCloudNewer:
+		return locale.T("save_status_cloud_newer")
+	case statusLocalOnly:
+		return locale.T("save_status_local_only")
+	case statusCloudOnly:
+		return locale.T("save_status_cloud_only")
+	case statusSynced:
+		return locale.T("save_status_synced")
+	default:
+		return string(s)
+	}
+}
+
 func newStatusBadge(s saveStatus) fyne.CanvasObject {
-	text := locale.T("save_status_" + string(s))
+	text := statusLabel(s)
 	var c color.NRGBA
 	switch s {
 	case statusLocalNewer:
@@ -336,10 +354,7 @@ func newActionCell(s *saveEntry, onDownloadMenu func(fyne.CanvasObject)) fyne.Ca
 	case statusLocalOnly:
 		return primary("action_send")
 	case statusCloudOnly:
-		btn := primary("action_download")
-		menuBtn := widget.NewButton("▼", nil)
-		menuBtn.OnTapped = func() { onDownloadMenu(menuBtn) }
-		return container.NewHBox(btn, menuBtn)
+		return splitDownload(primary("action_download"))
 	default:
 		lbl := canvas.NewText(locale.T("saves_nothing_to_do"), uitheme.ColorTextSec)
 		lbl.TextSize = 13
