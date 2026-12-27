@@ -76,7 +76,7 @@ func (s *saveListScreen) build() fyne.CanvasObject {
 	s.countLabel = widget.NewLabel("")
 	s.rowChecks = make([]*widget.Check, len(s.saves))
 	s.rowRefreshes = make([]func(), len(s.saves))
-	s.menuBtn = widget.NewButton("▼", s.onDownloadMenu)
+	s.menuBtn = widget.NewButton("▼", func() { s.onDownloadMenu(s.menuBtn) })
 	s.rowsBox = s.buildRows()
 
 	return container.NewBorder(
@@ -98,7 +98,7 @@ func (s *saveListScreen) buildRows() *fyne.Container {
 	rows := make([]fyne.CanvasObject, 0, len(s.saves)+2)
 	rows = append(rows, paddedRow(hPadded(16, newTableHeader(s.onSelectAll))), widget.NewSeparator())
 	for i, entry := range s.saves {
-		chk, row, refresh := newTableRow(entry, s.updateCount)
+		chk, row, refresh := newTableRow(entry, s.updateCount, s.onDownloadMenu)
 		s.rowChecks[i] = chk
 		s.rowRefreshes[i] = refresh
 		rows = append(rows, row)
@@ -136,13 +136,13 @@ func (s *saveListScreen) onFilter(newest bool) {
 	s.refreshRows()
 }
 
-func (s *saveListScreen) onDownloadMenu() {
+func (s *saveListScreen) onDownloadMenu(anchor fyne.CanvasObject) {
 	menu := fyne.NewMenu("",
 		fyne.NewMenuItem(locale.T("menu_save_to_game"), func() {}),
 		fyne.NewMenuItem(locale.T("menu_save_to_downloads"), func() {}),
 	)
-	abs := fyne.CurrentApp().Driver().AbsolutePositionForObject(s.menuBtn)
-	pos := fyne.NewPos(abs.X, abs.Y+s.menuBtn.Size().Height)
+	abs := fyne.CurrentApp().Driver().AbsolutePositionForObject(anchor)
+	pos := fyne.NewPos(abs.X, abs.Y+anchor.Size().Height)
 	widget.ShowPopUpMenuAtPosition(menu, s.window.Canvas(), pos)
 }
 
@@ -243,7 +243,7 @@ func newTableHeader(onSelectAll func(bool)) fyne.CanvasObject {
 	)
 }
 
-func newTableRow(s *saveEntry, onSelect func()) (*widget.Check, fyne.CanvasObject, func()) {
+func newTableRow(s *saveEntry, onSelect func(), onDownloadMenu func(fyne.CanvasObject)) (*widget.Check, fyne.CanvasObject, func()) {
 	bg := canvas.NewRectangle(color.Transparent)
 
 	refreshBg := func() {
@@ -268,7 +268,7 @@ func newTableRow(s *saveEntry, onSelect func()) (*widget.Check, fyne.CanvasObjec
 		fixedCell(colTimeWidth, newTimestamp(s.LocalAt, s.Status == statusLocalNewer)),
 		fixedCell(colTimeWidth, newTimestamp(s.CloudAt, s.Status == statusCloudNewer)),
 		fixedCell(colStatusWidth, newStatusBadge(s.Status)),
-		fixedCell(colActionWidth, newActionCell(s)),
+		fixedCell(colActionWidth, newActionCell(s, onDownloadMenu)),
 	)
 	return chk, container.NewStack(bg, paddedRow(hPadded(16, innerRow))), refreshBg
 }
@@ -312,7 +312,7 @@ func newStatusBadge(s saveStatus) fyne.CanvasObject {
 	return lbl
 }
 
-func newActionCell(s *saveEntry) fyne.CanvasObject {
+func newActionCell(s *saveEntry, onDownloadMenu func(fyne.CanvasObject)) fyne.CanvasObject {
 	primary := func(key string) *widget.Button {
 		btn := widget.NewButton(locale.T(key), func() {})
 		btn.Importance = widget.HighImportance
@@ -322,15 +322,24 @@ func newActionCell(s *saveEntry) fyne.CanvasObject {
 		return widget.NewButton(locale.T(key), func() {})
 	}
 
+	splitDownload := func(btn *widget.Button) fyne.CanvasObject {
+		menuBtn := widget.NewButton("▼", nil)
+		menuBtn.OnTapped = func() { onDownloadMenu(menuBtn) }
+		return container.NewHBox(btn, menuBtn)
+	}
+
 	switch s.Status {
 	case statusLocalNewer:
-		return container.NewHBox(primary("action_overwrite_cloud"), secondary("action_overwrite_local"))
+		return container.NewHBox(primary("action_overwrite_cloud"), splitDownload(secondary("action_overwrite_local")))
 	case statusCloudNewer:
-		return container.NewHBox(primary("action_overwrite_local"), secondary("action_overwrite_cloud"))
+		return container.NewHBox(splitDownload(primary("action_overwrite_local")), secondary("action_overwrite_cloud"))
 	case statusLocalOnly:
 		return primary("action_send")
 	case statusCloudOnly:
-		return primary("action_download")
+		btn := primary("action_download")
+		menuBtn := widget.NewButton("▼", nil)
+		menuBtn.OnTapped = func() { onDownloadMenu(menuBtn) }
+		return container.NewHBox(btn, menuBtn)
 	default:
 		lbl := canvas.NewText(locale.T("saves_nothing_to_do"), uitheme.ColorTextSec)
 		lbl.TextSize = 13
